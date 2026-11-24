@@ -15,7 +15,7 @@
 # only the registry part and keeps the tag and digest (Image hardening in the docs has the recipe).
 ARG PHP_IMAGE={{PHP_FALLBACK_IMAGE}}
 ARG NODE_IMAGE=docker.io/library/node:22.23.5-trixie-slim@sha256:68c76cfad89921b927eae28ba21407475e29d0ce450afcdbe70c1532db042b64
-ARG COMPOSER_IMAGE=docker.io/library/composer:2.11.2@sha256:5bcb28b8d0edc4091125f8218f9d088f998bdfc843f8fbb9a4beb4dcd8625684
+ARG COMPOSER_IMAGE=docker.io/library/composer:2.11.2@sha256:cd3a90dc5624c59a2f9ddf80dad08569f06416db31de519024f249d63bca554b
 FROM ${NODE_IMAGE} AS node
 
 FROM ${COMPOSER_IMAGE} AS composer
