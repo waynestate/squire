@@ -132,8 +132,9 @@ js-tests:
 # because the plain version tag is re-pushed upstream, which garbage-collects old digests.
 #
 # Each half builds natively: the arm64 half on the default runner, the amd64 half
-# on a runner tagged amd64. That runner is a small shared host, so only the two
-# amd64 jobs (oracle-images-amd64 and oracle-images-dry-run-amd64) carry the tag
+# on runner #45 (tags amd64 and podman, a podman VM set up like the nougat
+# runner, so buildah needs no extra privileges). It is a small host, so only the two
+# amd64 jobs (oracle-images-amd64 and oracle-images-dry-run-amd64) carry the tags
 # and every other job stays untagged. oracle-images and oracle-images-amd64 each
 # stage their single-arch half, and oracle-images-manifest stitches the staged
 # halves into the one manifest list per image. SQUIRE_BUILD_AMD64 is "1" by
@@ -181,6 +182,7 @@ oracle-images-amd64:
         PHP: ["8.3", "8.4", "8.5"]
   tags:
     - amd64
+    - podman
   rules:
     - if: $SQUIRE_BUILD_AMD64 == "0"
       when: never
@@ -244,6 +246,7 @@ oracle-images-dry-run-amd64:
         PHP: ["8.3", "8.4", "8.5"]
   tags:
     - amd64
+    - podman
   rules:
     - if: $SQUIRE_BUILD_AMD64 == "0"
       when: never
