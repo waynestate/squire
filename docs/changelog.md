@@ -21,6 +21,7 @@ Versioning once 1.0 is out.
 
 ### Changed
 
+- Changed: CI pins Preflight 0.13.2 (every component and the a11y checker copy); the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2.
 - Changed: CI follows D-176 and pins Preflight 0.13.1 (axe-core 4.14.1 in the a11y checker copy; the GitHub workflow moves from 0.9.0). A push runs the fast tier (composer ci, the audits, PROCTOR, secret detection, the WayneUI copies check, ShellCheck, PSScriptAnalyzer, the JS tests); the full tier (PHP matrix and advisory PHP, browser a11y) runs nightly, on tags and on manual runs, and the Oracle image and release jobs are never cancelled. Branch pipelines only, so an open MR no longer doubles a push, and a new commit cancels the pipeline it replaces.
 - Changed: Preflight 0.13.1 moves the a11y component's Playwright image to v1.65.1-noble, its @axe-core/playwright default to 4.14.1 and its playwright npm version to 1.65.1 (axe-core stays 4.14.1); scripts/a11y.sh, scripts/a11y.ps1 and tools/a11y follow the same image and versions.
 
