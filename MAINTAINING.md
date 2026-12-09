@@ -166,6 +166,12 @@ fetches it, not that base. The real Citadel image (`citadel/php-apache:8.4r5`) i
   variable wins over the file's default) to publish linux/arm64 only, for when the amd64 runner is away. Only jobs
   that need amd64 carry the `amd64` tag, because that runner is a small shared host; every other job stays untagged
   on the default runner.
+- The two amd64 jobs share a resource group per flavour (`oracle-amd64-$FLAVOUR`), so at most one sail job and one
+  parity job run at a time on that host, and a manual dry run of a flavour queues behind a tag build of the same
+  flavour instead of colliding with it. The host runs two of these builds in about 15 minutes but six in more than
+  30, which is why the group exists. A runner interruption retries once (`runner_system_failure`); a script failure
+  or a timeout does not retry, because a retry would burn another 30 minutes. A tag's amd64 half therefore takes
+  about 50 minutes.
 - The destination host, user and token are the protected CI variables `NOUGAT_REGISTRY`, `NOUGAT_REGISTRY_USER`
   and `NOUGAT_REGISTRY_TOKEN` (a deploy token with read and write on the images project), readable only in tag
   pipelines; the job fails plainly when any of them is empty, and the host is never written down in the pipeline or

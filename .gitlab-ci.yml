@@ -142,6 +142,13 @@ js-tests:
 # default; set it to "0" (a project CI/CD variable) to publish linux/arm64 only,
 # for when the amd64 runner is away. See MAINTAINING.md, Publishing the Oracle
 # images.
+# The small amd64 host cannot run all six of these builds at once (with six they
+# timed out); with two at a time it finishes a sail build in about 15 minutes and
+# a parity build in about 9. Both amd64 jobs therefore share a resource group per
+# flavour (oracle-amd64-$FLAVOUR): at most one sail job and one parity job run at
+# a time, and a manual dry run of a flavour queues behind a tag build of the same
+# flavour instead of colliding with it. The whole amd64 half of a tag pipeline
+# takes about 50 minutes.
 .oracle-platforms:
   variables:
     SQUIRE_BUILD_AMD64: "1"
@@ -184,6 +191,10 @@ oracle-images-amd64:
   tags:
     - amd64
     - podman
+  resource_group: oracle-amd64-$FLAVOUR
+  retry:
+    max: 1
+    when: runner_system_failure
   rules:
     - if: $SQUIRE_BUILD_AMD64 == "0"
       when: never
@@ -248,6 +259,10 @@ oracle-images-dry-run-amd64:
   tags:
     - amd64
     - podman
+  resource_group: oracle-amd64-$FLAVOUR
+  retry:
+    max: 1
+    when: runner_system_failure
   rules:
     - if: $SQUIRE_BUILD_AMD64 == "0"
       when: never

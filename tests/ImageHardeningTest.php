@@ -563,6 +563,18 @@ final class ImageHardeningTest extends SquireTestCase
                 $job . ' runs on the runner tagged amd64',
             );
         }
+        foreach (['oracle-images-amd64', 'oracle-images-dry-run-amd64'] as $job) {
+            self::assertMatchesRegularExpression(
+                '/^' . preg_quote($job, '/') . ':.*?  resource_group: oracle-amd64-\$FLAVOUR/ms',
+                $ci,
+                $job . ' shares the per-flavour resource group, so the small host runs at most one sail and one parity job at a time',
+            );
+            self::assertMatchesRegularExpression(
+                '/^' . preg_quote($job, '/') . ':.*?  retry:\n    max: 1\n    when: runner_system_failure/ms',
+                $ci,
+                $job . ' retries once when the runner is interrupted, but not on a script failure or a timeout',
+            );
+        }
         self::assertSame(2, substr_count($ci, "\n  tags:"), 'only the amd64 jobs are tagged');
         self::assertStringContainsString("- job: oracle-images-amd64\n      optional: true", $ci, 'a tag with the switch off still assembles arm64 alone');
         // The manifest job must name its stage: without one GitLab puts it in the default test stage, which runs
