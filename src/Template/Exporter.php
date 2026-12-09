@@ -28,12 +28,12 @@ final class Exporter
         $files = [];
         foreach (Catalog::TARGETS as $kind) {
             foreach ($this->catalog->select($kind, Catalog::GROUPS) as $template) {
-                $files[$this->relative($kind, $template)] = $this->catalog->content($template);
+                $files[$this->relative($kind, $template)] = $this->catalog->content($template, Squire::DEFAULT_PHP_LINE);
             }
         }
         foreach (Catalog::LAYERS as $layer) {
             foreach ($this->catalog->selectLayer($layer, Catalog::GROUPS) as $template) {
-                $files[$this->relative($layer, $template)] = $this->catalog->content($template);
+                $files[$this->relative($layer, $template)] = $this->catalog->content($template, Squire::DEFAULT_PHP_LINE);
             }
         }
         $files['catalog.json'] = $this->catalogJson();

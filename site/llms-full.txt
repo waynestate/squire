@@ -27,7 +27,7 @@ Squire is the Citadel kit: build.sh, the release script and the health check, fr
 Front page: [`site/index.html`](https://github.com/waynestate/squire/blob/HEAD/site/index.html), a static page you can serve from anywhere.
 On Citadel it is served by the raw-PHP deploy layer in [`deploy/`](https://github.com/waynestate/squire/blob/HEAD/deploy/): a Squire kit whose front controller serves `site/` behind HELMET's security headers. For local development, keep serving `site/` directly.
 
-Status: 0.13.1, tagged and on Packagist.
+Status: 0.13.2, tagged and on Packagist.
 
 ### Where the code lives
 
@@ -1040,7 +1040,10 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+### 0.13.2 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-2-2026-12-09)
+
 - Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
+- Fixed: `bin/export-templates.php` rendered the exported templates on the legacy 8.4r5 line, so the copy Sourdough keeps had its fallback base on php:8.4.27 and 8.4r5 comments. It now renders on the default line (8.6r1): the fallback base is the pinned php:8.6.0-apache image.
 
 ### 0.13.1 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-1-2026-12-09)
 
@@ -3447,6 +3450,10 @@ The same two checks verify every upgrade on this page, from the app root:
 vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
+
+### 0.13.2 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-2-2026-12-09)
+
+Nothing to do in an app. `bin/export-templates.php` (what Sourdough's `templates/squire/` copy comes from) now renders on the default PHP line, 8.6r1, so the copy's fallback base is php 8.6.0.
 
 ### 0.13.1 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-1-2026-12-09)
 

@@ -129,6 +129,18 @@ final class ExporterTest extends SquireTestCase
         }
     }
 
+    public function testTheExportRendersTheFallbackBaseOnTheDefaultPhpLine(): void
+    {
+        $dir = $this->tempDir();
+        $this->exporter()->export($dir);
+
+        foreach (['raw', 'laravel'] as $kind) {
+            $fallback = (string) file_get_contents($dir . '/' . $kind . '/.squire/base-fallback.Dockerfile');
+            self::assertStringContainsString(Squire::FALLBACK_PHP_IMAGES[Squire::DEFAULT_PHP_LINE], $fallback);
+            self::assertStringContainsString(Squire::DEFAULT_PHP_LINE, $fallback);
+            self::assertStringNotContainsString(Squire::FALLBACK_PHP_IMAGES[Squire::LEGACY_PHP_LINE], $fallback);
+        }
+    }
     public function testTheExportIncludesTheVueLayer(): void
     {
         $dir = $this->tempDir();

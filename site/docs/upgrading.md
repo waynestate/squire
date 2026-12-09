@@ -18,6 +18,10 @@ vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
 
+## 0.13.2 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-2-2026-12-09)
+
+Nothing to do in an app. `bin/export-templates.php` (what Sourdough's `templates/squire/` copy comes from) now renders on the default PHP line, 8.6r1, so the copy's fallback base is php 8.6.0.
+
 ## 0.13.1 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-1-2026-12-09)
 
 A Laravel release now stops when `APP_ENV` is set to anything but `production` (D-133; 0.13.0 promised it but only warned). Set `APP_ENV=production` in the Citadel dashboard, pre-production too. An unset `APP_ENV` still releases.

@@ -5,7 +5,10 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+## 0.13.2 (2026-12-09)
+
 - Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
+- Fixed: `bin/export-templates.php` rendered the exported templates on the legacy 8.4r5 line, so the copy Sourdough keeps had its fallback base on php:8.4.27 and 8.4r5 comments. It now renders on the default line (8.6r1): the fallback base is the pinned php:8.6.0-apache image.
 
 ## 0.13.1 (2026-12-09)
 
