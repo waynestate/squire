@@ -632,4 +632,21 @@ final class ImageHardeningTest extends SquireTestCase
             self::assertStringStartsNotWith('session.sid_bits_per_character', $line, 'deprecated in PHP 8.4; 128 bits is the default');
         }
     }
+
+    // --- PHP 8.6: the ZTS image gets PEAR, mbstring and a patched redis back ------------------------------------------
+
+    public function testTheFallbackBaseRestoresPearAndBuildsMbstringAndPatchedRedisOnPhp86(): void
+    {
+        $base = $this->read('common/.squire/base-fallback.Dockerfile');
+
+        self::assertStringContainsString('install-pear-nozlib.phar', $base, 'PEAR and PECL come back from PHP\'s own bundled installer when pecl is missing');
+        self::assertStringContainsString('libonig-dev', $base, 'mbstring builds against oniguruma, which 8.6\'s image does not ship');
+        self::assertStringContainsString('cb8f81df1a275599e4f8ddcfec7e1f65ed1953e6f5673649149fd680ebff4cad', $base, 'redis 6.3.0 builds from the pinned GitHub tag archive');
+        self::assertStringContainsString('COPY fallback/patches/php8.6/ /usr/src/squire-patches/', $base, 'the remirepo patch for phpredis 6.3.0 on 8.6 ships with the kit');
+    }
+
+    public function testThe86r1FallbackPinIsTheCurrent860ApacheDigest(): void
+    {
+        self::assertStringContainsString('docker.io/library/php:8.6.0-apache@sha256:17e914da4f48db2a395f3a9e69206cd311b2d8dfdebc802477a31a69a246ecff', Squire::FALLBACK_PHP_IMAGES['8.6r1'], 'the old pin was rebuilt upstream');
+    }
 }

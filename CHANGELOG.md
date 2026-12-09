@@ -14,6 +14,7 @@ Versioning once 1.0 is out.
 
 ### Changed
 
+- Changed: the 8.6r1 fallback pin moved to the 8.6.0 apache digest of 2026-12-09.
 - Changed: CI pins Preflight 0.14.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default.
 - Changed: CI pins Preflight 0.13.2 (every component and the a11y checker copy); the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2.
 - Changed: CI follows D-176 and pins Preflight 0.13.1 (axe-core 4.14.1 in the a11y checker copy; the GitHub workflow moves from 0.9.0). A push runs the fast tier (composer ci, the audits, PROCTOR, secret detection, the WayneUI copies check, ShellCheck, PSScriptAnalyzer, the JS tests); the full tier (PHP matrix and advisory PHP, browser a11y) runs nightly, on tags and on manual runs, and the Oracle image and release jobs are never cancelled. Branch pipelines only, so an open MR no longer doubles a push, and a new commit cancels the pipeline it replaces.
@@ -60,7 +61,7 @@ Squire is the Citadel kit now: `build.sh`, the release script and the health che
 
 ### Added
 
-- PHP line 8.6r1 is selectable (`squire init --php 8.6r1`): the fallback base for it is the official `php:8.6.0-apache`, pinned by its multi-arch list digest. The default line stays 8.5r3. Citadel's 8.6r1 is ZTS with Apache prefork, with PEAR/PECL, mbstring, oci8, and redis and imagick built with remirepo patches; it has no xdebug, pcov or apcu. The fallback stand-in has none of those extensions and is not proven with the container contract yet.
+- PHP line 8.6r1 is selectable (`squire init --php 8.6r1`): the fallback base for it is the official `php:8.6.0-apache`, pinned by its multi-arch list digest. The default line stays 8.5r3. Citadel's 8.6r1 is ZTS with Apache prefork, with PEAR/PECL, mbstring, oci8, and redis and imagick built with remirepo patches; it has no xdebug, pcov or apcu. The fallback stand-in now builds on 8.6 with mbstring and redis 6.3.0 (patched).
 
 ### Changed
 

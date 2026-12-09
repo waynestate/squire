@@ -154,7 +154,7 @@ Citadel now offers `citadel/php-apache:8.6r1`, built from the official `php:8.6.
 
 The default line stays 8.5r3; choose 8.6r1 with `squire init --php 8.6r1`.
 
-The fallback base for 8.6r1 is a public stand-in on the official image, pinned by its multi-arch list digest. It has none of those extensions or PECL (no `mbstring`), and it has not been proven with the container contract yet, so use the real image.
+The fallback base for 8.6r1 is a public stand-in on the official image, pinned by its multi-arch list digest. It restores PECL from PHP's bundled installer, builds `mbstring`, and builds `redis` 6.3.0 from its GitHub tag with the remirepo patch in `.squire/fallback/patches/php8.6/` until phpredis ships a release that supports 8.6. It still has no `oci8`, `imagick` or `ssmtp`, and it is proven by the container contract on 8.6r1.
 
 ## The image contract suite
 
