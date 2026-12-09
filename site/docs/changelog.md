@@ -12,6 +12,8 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## 0.13.0 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-0-2026-12-09)
+
 ### Added [#](https://squire.apps.wayne.edu/docs/changelog.html#added)
 
 - Added: `squire init --check` flags a `deploy/composer.json` with no name or a `waynestate/*` name; the fix is `"name": "app/deploy"` (D-171).

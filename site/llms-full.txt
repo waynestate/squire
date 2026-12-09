@@ -27,7 +27,7 @@ Squire is the Citadel kit: build.sh, the release script and the health check, fr
 Front page: [`site/index.html`](https://github.com/waynestate/squire/blob/HEAD/site/index.html), a static page you can serve from anywhere.
 On Citadel it is served by the raw-PHP deploy layer in [`deploy/`](https://github.com/waynestate/squire/blob/HEAD/deploy/): a Squire kit whose front controller serves `site/` behind HELMET's security headers. For local development, keep serving `site/` directly.
 
-Status: 0.12.2, tagged and on Packagist.
+Status: 0.13.0, tagged and on Packagist.
 
 ### Where the code lives
 
@@ -1039,6 +1039,8 @@ Source: https://squire.apps.wayne.edu/docs/changelog.html
 All notable changes to Squire are recorded here. The format follows Keep a Changelog; the project follows Semantic Versioning once 1.0 is out.
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
+
+### 0.13.0 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-0-2026-12-09)
 
 #### Added [#](https://squire.apps.wayne.edu/docs/changelog.html#added)
 
@@ -3438,7 +3440,7 @@ vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
 
-### Unreleased [#](https://squire.apps.wayne.edu/docs/upgrading.html#unreleased)
+### 0.13.0 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-0-2026-12-09)
 
 No breaks. A new app starts on the Citadel PHP line `8.6r1` (ZTS, official `php:8.6.0-apache`) and records it as `php` in `.squire.json`. An app that already has a `.squire.json` keeps its line; `squire update` never moves it. To move on purpose: `squire init --php 8.6r1`, then rebuild your image. The 8.6 image is ZTS and has no pecl and no mbstring until the kit's fallback builds them (it does since this release); xdebug and pcov have no stable 8.6 release, so run coverage on 8.5.
 

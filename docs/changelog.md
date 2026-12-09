@@ -12,6 +12,8 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+## 0.13.0 (2026-12-09)
+
 ### Added
 
 - Added: `squire init --check` flags a `deploy/composer.json` with no name or a `waynestate/*` name; the fix is `"name": "app/deploy"` (D-171).
