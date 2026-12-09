@@ -19,7 +19,10 @@ final class TemplateContentTest extends SquireTestCase
     {
         $files = [];
         foreach (Catalog::all() as $template) {
-            if (str_ends_with($template->destination, '.sh') || str_contains($template->destination, '.squire/fallback/')) {
+            // The .squire/fallback/patches/ files are data for patch(1), not shell scripts, so only
+            // the .sh templates and the remaining .squire/fallback/ files count as shell here.
+            $isFallbackScript = str_contains($template->destination, '.squire/fallback/') && !str_contains($template->destination, '.squire/fallback/patches/');
+            if (str_ends_with($template->destination, '.sh') || $isFallbackScript) {
                 $files[$template->source()] = [$template->source()];
             }
         }
@@ -39,6 +42,21 @@ final class TemplateContentTest extends SquireTestCase
 
         self::assertStringNotContainsString("\r", $content, 'shell templates must be LF');
         self::assertMatchesRegularExpression('/^set -eu(o pipefail)?$|^set -u$|^set -euo pipefail$/m', $content, 'strict mode');
+    }
+
+    public function testTheFallbackPatchFilesAreLf(): void
+    {
+        $patchFiles = [];
+        foreach (Catalog::all() as $template) {
+            if (!str_contains($template->destination, '.squire/fallback/patches/')) {
+                continue;
+            }
+
+            $patchFiles[] = $template->source();
+            self::assertStringNotContainsString("\r", $this->read($template->source()), 'the fallback patch files must be LF, or patch(1) fails on them');
+        }
+
+        self::assertNotEmpty($patchFiles, 'the catalog must carry at least one fallback patch file');
     }
 
     public function testBashScriptsUseStrictModeWithPipefail(): void
