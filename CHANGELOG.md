@@ -5,6 +5,10 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+## 0.13.3 (2026-12-09)
+
+- Changed: CI: amd64 Oracle image jobs run one per flavour so tag pipelines finish under the runner's 30 minute limit; build log step timings and apt retries.
+
 ## 0.13.2 (2026-12-09)
 
 - Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.

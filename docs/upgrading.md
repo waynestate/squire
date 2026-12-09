@@ -17,6 +17,10 @@ vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](reference/commands.md).
 
+## 0.13.3 (2026-12-09)
+
+Nothing to do in an app. This release changes Squire's own CI only: the amd64 Oracle image jobs now run one per flavour, so a tag pipeline finishes under the runner's 30 minute limit and publishes the amd64 halves and manifest lists.
+
 ## 0.13.2 (2026-12-09)
 
 Nothing to do in an app. `bin/export-templates.php` (what Sourdough's `templates/squire/` copy comes from) now renders on the default PHP line, 8.6r1, so the copy's fallback base is php 8.6.0.
