@@ -17,7 +17,7 @@ vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](reference/commands.md).
 
-## Unreleased
+## 0.13.1 (2026-12-09)
 
 A Laravel release now stops when `APP_ENV` is set to anything but `production` (D-133; 0.13.0 promised it but only warned). Set `APP_ENV=production` in the Citadel dashboard, pre-production too. An unset `APP_ENV` still releases.
 
