@@ -11,9 +11,9 @@ permissions:
 jobs:
   ci:
     # Pinned to a Preflight release tag, never a branch or ~latest. Bump with each Preflight release.
-    uses: waynestate/preflight/.github/workflows/php-package.yml@55d96f52a4a4610a5ff8913e94b9dac0a5292637 # 0.14.0
+    uses: waynestate/preflight/.github/workflows/php-package.yml@33c52163f1d1339110958a06aeedbf08de3a2ed4 # 0.15.0
     with:
-      php-versions: '["8.3","8.4","8.5"]'
+      php-versions: '["8.3","8.4","8.5","8.6"]'
       ci-command: composer ci
 
   shellcheck:

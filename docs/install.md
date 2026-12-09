@@ -7,7 +7,7 @@ description: Install Squire as a dev dependency, write your app's deploy scripts
 
 ## Requirements
 
-PHP `^8.3`, tested on 8.3, 8.4 and 8.5. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.
+PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.
 
 ## Install
 

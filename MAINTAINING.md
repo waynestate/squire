@@ -101,7 +101,7 @@ runner can run a container with a port.
 
 ## CI
 
-- **GitLab:** Preflight's `php-test` (PHP 8.3, 8.4, 8.5), `composer-audit`, `nodev-smoke`, `proctor` (on `deploy/`) and `a11y`
+- **GitLab:** Preflight's `php-test` (PHP 8.3, 8.4, 8.5, 8.6), `composer-audit`, `nodev-smoke`, `proctor` (on `deploy/`) and `a11y`
   components, a `composer-ci` job, `wayneui-copies`, `shellcheck`, `psscriptanalyzer` (PowerShell lint in a pinned
   multi-arch image), and `js-tests` (the docs kit's JavaScript, node:test and jsdom in a pinned multi-arch Node 22
   image).
