@@ -248,23 +248,71 @@ else
 fi
 echo "[squire] ==> platforms: $(printf 'linux/%s ' "${build_order[@]}")"
 
+# Only apt and network flakes, never a real compile or checksum error: install-oracle.sh's "SHA-256 mismatch" must not retry, and it matches none of these.
+TRANSIENT_BUILD_ERRORS='Mirror sync in progress|Hash Sum mismatch|Some index files failed to download|Failed to fetch|Temporary failure resolving|Could not resolve|Connection timed out|Connection reset|Unable to connect|dpkg: error processing archive|Unable to correct|503 Service|502 Bad Gateway'
+
+# Stamp each line of a build's combined output with whole seconds since the
+# attempt started and append it to the log; echo to the job log only the lines
+# that mark progress (STEP, COMMIT, Successfully) or mention an error. It
+# always returns 0, so under pipefail the pipeline's status is the build's.
+oracle_stamp() {
+    local log="$1" start="$2"
+    local line lower elapsed show
+    while IFS= read -r line || [ -n "$line" ]; do
+        elapsed=$((SECONDS - start))
+        printf '[%ss] %s\n' "$elapsed" "$line" >>"$log"
+        lower="${line,,}"
+        show=0
+        case "$line" in
+        'STEP '* | 'COMMIT '* | 'Successfully '*)
+            show=1
+            ;;
+        esac
+        case "$lower" in
+        *error* | *e:*)
+            show=1
+            ;;
+        esac
+        if [ "$show" -eq 1 ]; then
+            printf '[%ss] %s\n' "$elapsed" "$line"
+        fi
+    done
+    return 0
+}
+
 # Run one build, keeping its log for diagnosis. A build for an architecture the
 # runner cannot run dies at its first RUN step with "exec format error" (buildah
 # prints it in lower case); say so plainly. The job cannot fix that itself: it
 # is not privileged, so it cannot register qemu binfmt handlers, and only the
-# runner host can.
+# runner host can. A build that dies of a transient apt or mirror flake is
+# retried once or twice, bounded by the number of attempts and by the script's
+# own age, so a job that is already late fails instead of sleeping past its
+# limit.
 run_bud() {
     local log="$1" arch="$2"
     shift 2
-    if ! bud "$@" >"$log" 2>&1; then
-        if grep -qi "exec format error" "$log"; then
-            echo "oracle-image-publish: the linux/${arch} build failed: this ${native:-$(uname -m)} runner cannot run linux/${arch} binaries (no qemu binfmt emulation on its host). In CI each half builds natively: linux/amd64 on a runner tagged amd64, linux/arm64 on the default runner. Check which runner this job ran on." >&2
-        else
+    local attempt=1 start transient_line
+    while :; do
+        start=$SECONDS
+        : >"$log"
+        if ! bud "$@" 2>&1 | oracle_stamp "$log" "$start"; then
+            if grep -qi "exec format error" "$log"; then
+                echo "oracle-image-publish: the linux/${arch} build failed: this ${native:-$(uname -m)} runner cannot run linux/${arch} binaries (no qemu binfmt emulation on its host). In CI each half builds natively: linux/amd64 on a runner tagged amd64, linux/arm64 on the default runner. Check which runner this job ran on." >&2
+                exit 1
+            fi
+            transient_line="$(grep -im1 -E "$TRANSIENT_BUILD_ERRORS" "$log" || true)"
+            if [ -n "$transient_line" ] && [ "$attempt" -lt 3 ] && [ "$SECONDS" -lt 1200 ]; then
+                echo "[squire] ==> transient failure (${transient_line}), retry ${attempt} of 2 in $((20 * attempt)) seconds"
+                sleep $((20 * attempt))
+                attempt=$((attempt + 1))
+                continue
+            fi
             echo "oracle-image-publish: the build failed; the last lines of its log follow." >&2
             tail -n 20 "$log" >&2
+            exit 1
         fi
-        exit 1
-    fi
+        return 0
+    done
 }
 
 if [ "$assemble" -eq 0 ]; then
