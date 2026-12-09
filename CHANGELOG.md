@@ -5,6 +5,10 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed: 0.13.0 promised that a non-production APP_ENV stops the release; it only warned. It now stops (D-133).
+
 ## 0.13.0 (2026-12-09)
 
 ### Added

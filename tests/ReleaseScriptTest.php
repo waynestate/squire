@@ -670,7 +670,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testLaravelRunsMigrateThenOptimizeAndSmokeTestsUp(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
 
         $result = $this->exec($app, 'scripts/release.sh');
@@ -699,7 +699,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testBackupRunsBeforeMigrateAndIsOptIn(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
         $this->stub('mysqldump', <<<'SH'
             #!/bin/sh
@@ -738,7 +738,7 @@ final class ReleaseScriptTest extends SquireTestCase
         // Opt-in: with SQUIRE_BACKUP unset, no mysqldump happens.
         file_put_contents($this->log, '');
         $fresh = $this->initializedApp(true);
-        $this->put($fresh, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($fresh, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($fresh);
         $second = $this->exec($fresh, 'scripts/release.sh', [
             'DB_HOST' => 'db.internal',
@@ -755,7 +755,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testBackupFailureStopsTheReleaseBeforeMigrate(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
         $this->stub('mysqldump', <<<'SH'
             #!/bin/sh
@@ -780,7 +780,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testMaintenanceModeBringsTheSiteBackUpWhenMigrateFails(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
 
         $failed = $this->exec($app, 'scripts/release.sh', ['SQUIRE_MAINTENANCE' => '1', 'STUB_MIGRATE_EXIT' => '3']);
@@ -897,7 +897,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testWithoutReloadTheReleaseFallsBackToQueueRestartAndScheduleInterrupt(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
 
         $result = $this->exec($app, 'scripts/release.sh', ['STUB_RELOAD_HELP_EXIT' => '1']);
@@ -918,7 +918,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testAFailingQueueRestartIsAWarningAndTheReleaseGoesOn(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
 
         $result = $this->exec($app, 'scripts/release.sh', ['STUB_RELOAD_HELP_EXIT' => '1', 'STUB_QUEUE_RESTART_EXIT' => '3']);
@@ -937,7 +937,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testTurningOffTheRestartSkipsEveryRestartCommand(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
 
         $result = $this->exec($app, 'scripts/release.sh', ['SQUIRE_ARTISAN_RESTART' => '0']);
@@ -950,7 +950,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testARestartSettingThatIsNotZeroOrOneStopsBeforeAnythingInstalls(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=testing\n");
+        $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=production\n");
         $this->artisanStub($app);
 
         $result = $this->exec($app, 'scripts/release.sh', ['SQUIRE_ARTISAN_RESTART' => '2']);
@@ -1039,7 +1039,7 @@ final class ReleaseScriptTest extends SquireTestCase
     public function testAnAppKeyInTheProcessEnvironmentPassesTheGuard(): void
     {
         $app = $this->initializedApp(true);
-        $this->put($app, '.env', "APP_ENV=testing\n");
+        $this->put($app, '.env', "APP_ENV=production\n");
         $this->artisanStub($app);
 
         $result = $this->exec($app, 'scripts/release.sh', ['APP_KEY' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=']);
@@ -1063,7 +1063,7 @@ final class ReleaseScriptTest extends SquireTestCase
         self::assertNotContains('artisan migrate --force', $this->calls());
     }
 
-    public function testDebugOnOutsideProductionIsOnlyAWarning(): void
+    public function testDebugOnOutsideProductionStopsOnAppEnvFirst(): void
     {
         $app = $this->initializedApp(true);
         $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=staging\nAPP_DEBUG=true\n");
@@ -1071,13 +1071,12 @@ final class ReleaseScriptTest extends SquireTestCase
 
         $result = $this->exec($app, 'scripts/release.sh');
 
-        self::assertSame(0, $result['exit'], $result['stdout'] . $result['stderr']);
-        self::assertStringContainsString("APP_ENV is 'staging', not production. Set APP_ENV=production in the Citadel dashboard (pre-production too). From Squire 0.13.0 this stops the release.", $result['stderr']);
+        self::assertSame(1, $result['exit'], $result['stdout'] . $result['stderr']);
+        self::assertStringContainsString("APP_ENV is 'staging', not production. Set APP_ENV=production in the Citadel dashboard (pre-production too)", $result['stderr']);
         self::assertStringNotContainsString('APP_DEBUG must be false', $result['stderr']);
-        self::assertStringContainsString('[squire] release ok', $result['stdout']);
     }
 
-    public function testStagingAppEnvWarnsAndStillReleases(): void
+    public function testStagingAppEnvStopsTheRelease(): void
     {
         $app = $this->initializedApp(true);
         $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=staging\n");
@@ -1085,12 +1084,14 @@ final class ReleaseScriptTest extends SquireTestCase
 
         $result = $this->exec($app, 'scripts/release.sh');
 
-        self::assertSame(0, $result['exit'], $result['stdout'] . $result['stderr']);
-        self::assertStringContainsString("WARNING: APP_ENV is 'staging', not production. Set APP_ENV=production in the Citadel dashboard (pre-production too). From Squire 0.13.0 this stops the release.", $result['stderr']);
-        self::assertStringContainsString('[squire] release ok', $result['stdout']);
+        self::assertSame(1, $result['exit'], $result['stdout'] . $result['stderr']);
+        self::assertStringContainsString("APP_ENV is 'staging', not production. Set APP_ENV=production in the Citadel dashboard (pre-production too)", $result['stderr']);
+        self::assertStringNotContainsString('[squire] release ok', $result['stdout']);
+        self::assertNotContains('artisan migrate --force', $this->calls());
+        self::assertSame([], array_filter($this->calls(), static fn(string $c): bool => str_starts_with($c, 'composer')), 'nothing installs or audits before the guard stops');
     }
 
-    public function testLocalAppEnvWarnsAndStillReleases(): void
+    public function testLocalAppEnvStopsTheRelease(): void
     {
         $app = $this->initializedApp(true);
         $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\nAPP_ENV=local\n");
@@ -1098,9 +1099,11 @@ final class ReleaseScriptTest extends SquireTestCase
 
         $result = $this->exec($app, 'scripts/release.sh');
 
-        self::assertSame(0, $result['exit'], $result['stdout'] . $result['stderr']);
-        self::assertStringContainsString("WARNING: APP_ENV is 'local', not production. Set APP_ENV=production in the Citadel dashboard (pre-production too). From Squire 0.13.0 this stops the release.", $result['stderr']);
-        self::assertStringContainsString('[squire] release ok', $result['stdout']);
+        self::assertSame(1, $result['exit'], $result['stdout'] . $result['stderr']);
+        self::assertStringContainsString("APP_ENV is 'local', not production. Set APP_ENV=production in the Citadel dashboard (pre-production too)", $result['stderr']);
+        self::assertStringNotContainsString('[squire] release ok', $result['stdout']);
+        self::assertNotContains('artisan migrate --force', $this->calls());
+        self::assertSame([], array_filter($this->calls(), static fn(string $c): bool => str_starts_with($c, 'composer')), 'nothing installs or audits before the guard stops');
     }
 
     public function testEmptyAppEnvGivesNoWarning(): void
@@ -1422,7 +1425,7 @@ final class ReleaseScriptTest extends SquireTestCase
     {
         $app = $this->initializedApp(true);
         $this->put($app, '.env', "APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
-APP_ENV=testing
+APP_ENV=production
 ");
         $this->put($app, 'package.json', '{"devDependencies":{"vite":"^6.0.0"},"scripts":{"build":"vite build"}}');
         $this->put($app, 'package-lock.json', '{}');
