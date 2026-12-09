@@ -1049,6 +1049,9 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 #### Changed [#](https://squire.apps.wayne.edu/docs/changelog.html#changed)
 
+- Changed: a new app starts on the PHP line 8.6r1 (D-198) instead of 8.5r3; an app with a .squire.json keeps its recorded line.
+- Changed: the images group also writes `.squire/fallback/patches/php8.6/` (the remirepo patch for phpredis 6.3.0 and its README), which the 8.6r1 fallback base applies; run `squire update` to take it.
+- Changed: the 8.6r1 fallback pin moved to the 8.6.0 apache digest of 2026-12-09.
 - Changed: CI pins Preflight 0.14.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default.
 - Changed: CI pins Preflight 0.13.2 (every component and the a11y checker copy); the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2.
 - Changed: CI follows D-176 and pins Preflight 0.13.1 (axe-core 4.14.1 in the a11y checker copy; the GitHub workflow moves from 0.9.0). A push runs the fast tier (composer ci, the audits, PROCTOR, secret detection, the WayneUI copies check, ShellCheck, PSScriptAnalyzer, the JS tests); the full tier (PHP matrix and advisory PHP, browser a11y) runs nightly, on tags and on manual runs, and the Oracle image and release jobs are never cancelled. Branch pipelines only, so an open MR no longer doubles a push, and a new commit cancels the pipeline it replaces.
@@ -1095,7 +1098,7 @@ Squire is the Citadel kit now: `build.sh`, the release script and the health che
 
 #### Added [#](https://squire.apps.wayne.edu/docs/changelog.html#added-1)
 
-- PHP line 8.6r1 is selectable (`squire init --php 8.6r1`): the fallback base for it is the official `php:8.6.0-apache`, pinned by its multi-arch list digest. The default line stays 8.5r3. Citadel's 8.6r1 is ZTS with Apache prefork, with PEAR/PECL, mbstring, oci8, and redis and imagick built with remirepo patches; it has no xdebug, pcov or apcu. The fallback stand-in has none of those extensions and is not proven with the container contract yet.
+- PHP line 8.6r1 is selectable (`squire init --php 8.6r1`): the fallback base for it is the official `php:8.6.0-apache`, pinned by its multi-arch list digest. Citadel's 8.6r1 is ZTS with Apache prefork, with PEAR/PECL, mbstring, oci8, and redis and imagick built with remirepo patches; it has no xdebug, pcov or apcu. The fallback stand-in now builds on 8.6 with mbstring and redis 6.3.0 (patched).
 
 #### Changed [#](https://squire.apps.wayne.edu/docs/changelog.html#changed-3)
 
@@ -1985,9 +1988,9 @@ Look for the `Digest:` line, and for `linux/amd64` and `linux/arm64/v8` under Ma
 
 Citadel now offers `citadel/php-apache:8.6r1`, built from the official `php:8.6.0-apache`. That image is ZTS, and Apache stays on `mpm_prefork`, so apps behave the same as on the other lines. PEAR and PECL are restored, `mbstring` is built in, `oci8` 3.4.1 is installed, and `redis` 6.3.0 and `imagick` 3.8.1 are built with Remi Collet's patches (Citadel drops them once upstream releases). `xdebug`, `pcov` and `apcu` are not in the image.
 
-The default line stays 8.5r3; choose 8.6r1 with `squire init --php 8.6r1`.
+New apps start on 8.6r1 (since the release after 0.12.2); choose an older line with `squire init --php 8.5r3`. An app that already has a `.squire.json` stays on its recorded line until you run `squire init --php 8.6r1` on purpose.
 
-The fallback base for 8.6r1 is a public stand-in on the official image, pinned by its multi-arch list digest. It has none of those extensions or PECL (no `mbstring`), and it has not been proven with the container contract yet, so use the real image.
+The fallback base for 8.6r1 is a public stand-in on the official image, pinned by its multi-arch list digest. It restores PECL from PHP's bundled installer, builds `mbstring`, and builds `redis` 6.3.0 from its GitHub tag with the remirepo patch in `.squire/fallback/patches/php8.6/` until phpredis ships a release that supports 8.6. It still has no `oci8`, `imagick` or `ssmtp`, and it is proven by the container contract on 8.6r1.
 
 ### The image contract suite [#](https://squire.apps.wayne.edu/docs/guides/image-hardening.html#the-image-contract-suite)
 
@@ -2972,7 +2975,7 @@ Usage: `squire init [--path PATH] [--target TARGET] [--only ONLY] [--php PHP] [-
 | `--path=VALUE` | Path to the application. | `.` |
 | `--target=VALUE` | raw, laravel or static (default: the target recorded in .squire.json, else laravel when an artisan file exists; static must be asked for). |  |
 | `--only=VALUE` | Comma-separated groups to write: release, images (opt-in: the Citadel mirror, the fallback base and the portable image). (default: the groups recorded in .squire.json, else release) |  |
-| `--php=VALUE` | Citadel PHP image line, such as 8.5r3 (default: the line in .squire.json, else 8.5r3 for a new app) |  |
+| `--php=VALUE` | Citadel PHP image line, such as 8.6r1 (default: the line in .squire.json, else 8.6r1 for a new app) |  |
 | `--check` | Write nothing; report files that are missing, outdated or edited, and a deploy layer whose composer.json has no name or a waynestate/ name (D-171: it must be named app/deploy). Exit 1 on drift. |  |
 | `--force` | Overwrite files that were edited or that Squire did not write. |  |
 | `--silent` | Do not output any message |  |
@@ -3434,6 +3437,10 @@ The same two checks verify every upgrade on this page, from the app root:
 vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
+
+### Unreleased [#](https://squire.apps.wayne.edu/docs/upgrading.html#unreleased)
+
+No breaks. A new app starts on the Citadel PHP line `8.6r1` (ZTS, official `php:8.6.0-apache`) and records it as `php` in `.squire.json`. An app that already has a `.squire.json` keeps its line; `squire update` never moves it. To move on purpose: `squire init --php 8.6r1`, then rebuild your image. The 8.6 image is ZTS and has no pecl and no mbstring until the kit's fallback builds them (it does since this release); xdebug and pcov have no stable 8.6 release, so run coverage on 8.5.
 
 ### 0.12.2 (2026-11-22) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-12-2-2026-11-22)
 
