@@ -109,6 +109,8 @@ final class Catalog
             new Template('.squire/apache-hardening.conf', $images),
             new Template('.squire/fallback/citadel-apache-entrypoint', $images, true),
             new Template('.squire/fallback/citadel-deploy', $images, true),
+            new Template('.squire/fallback/patches/php8.6/README.md', $images),
+            new Template('.squire/fallback/patches/php8.6/redis-6.3.0-php86.patch', $images),
             new Template('.squire/php.ini', $images),
             new Template('.squire/php-web.ini', $images),
             new Template('.squire/vhost.conf', $images),

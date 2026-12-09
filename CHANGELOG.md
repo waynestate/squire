@@ -14,6 +14,7 @@ Versioning once 1.0 is out.
 
 ### Changed
 
+- Changed: the images group also writes `.squire/fallback/patches/php8.6/` (the remirepo patch for phpredis 6.3.0 and its README), which the 8.6r1 fallback base applies; run `squire update` to take it.
 - Changed: the 8.6r1 fallback pin moved to the 8.6.0 apache digest of 2026-12-09.
 - Changed: CI pins Preflight 0.14.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default.
 - Changed: CI pins Preflight 0.13.2 (every component and the a11y checker copy); the a11y image, the local a11y scripts and the Playwright pins move to 1.65.2.
