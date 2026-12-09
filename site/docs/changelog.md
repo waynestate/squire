@@ -12,6 +12,10 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## 0.13.3 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-3-2026-12-09)
+
+- Changed: CI: amd64 Oracle image jobs run one per flavour so tag pipelines finish under the runner's 30 minute limit; build log step timings and apt retries.
+
 ## 0.13.2 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-2-2026-12-09)
 
 - Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
