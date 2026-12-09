@@ -152,7 +152,7 @@ Look for the `Digest:` line, and for `linux/amd64` and `linux/arm64/v8` under Ma
 
 Citadel now offers `citadel/php-apache:8.6r1`, built from the official `php:8.6.0-apache`. That image is ZTS, and Apache stays on `mpm_prefork`, so apps behave the same as on the other lines. PEAR and PECL are restored, `mbstring` is built in, `oci8` 3.4.1 is installed, and `redis` 6.3.0 and `imagick` 3.8.1 are built with Remi Collet's patches (Citadel drops them once upstream releases). `xdebug`, `pcov` and `apcu` are not in the image.
 
-The default line stays 8.5r3; choose 8.6r1 with `squire init --php 8.6r1`.
+New apps start on 8.6r1 (since the release after 0.12.2); choose an older line with `squire init --php 8.5r3`. An app that already has a `.squire.json` stays on its recorded line until you run `squire init --php 8.6r1` on purpose.
 
 The fallback base for 8.6r1 is a public stand-in on the official image, pinned by its multi-arch list digest. It restores PECL from PHP's bundled installer, builds `mbstring`, and builds `redis` 6.3.0 from its GitHub tag with the remirepo patch in `.squire/fallback/patches/php8.6/` until phpredis ships a release that supports 8.6. It still has no `oci8`, `imagick` or `ssmtp`, and it is proven by the container contract on 8.6r1.
 

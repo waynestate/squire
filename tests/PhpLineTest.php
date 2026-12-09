@@ -96,4 +96,10 @@ final class PhpLineTest extends SquireTestCase
         self::assertFileDoesNotExist($app . '/.squire/Dockerfile');
         self::assertFileDoesNotExist($app . '/build.sh');
     }
+
+    public function testTheDefaultLineIsTheCurrentCitadelLine(): void
+    {
+        self::assertSame('8.6r1', Squire::DEFAULT_PHP_LINE);
+        self::assertArrayHasKey(Squire::DEFAULT_PHP_LINE, Squire::FALLBACK_PHP_IMAGES);
+    }
 }

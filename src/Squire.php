@@ -30,7 +30,7 @@ final class Squire
     public const LEGACY_PHP_LINE = '8.4r5';
 
     /** The PHP line new apps are written on. */
-    public const DEFAULT_PHP_LINE = '8.5r3';
+    public const DEFAULT_PHP_LINE = '8.6r1';
 
     /** the official php image each Citadel line is built on, for the fallback base. */
     public const FALLBACK_PHP_IMAGES = [

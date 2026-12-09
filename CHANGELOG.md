@@ -14,6 +14,7 @@ Versioning once 1.0 is out.
 
 ### Changed
 
+- Changed: a new app starts on the PHP line 8.6r1 (D-198) instead of 8.5r3; an app with a .squire.json keeps its recorded line.
 - Changed: the images group also writes `.squire/fallback/patches/php8.6/` (the remirepo patch for phpredis 6.3.0 and its README), which the 8.6r1 fallback base applies; run `squire update` to take it.
 - Changed: the 8.6r1 fallback pin moved to the 8.6.0 apache digest of 2026-12-09.
 - Changed: CI pins Preflight 0.14.0 (every component and the a11y checker copy) and adds the nodev-smoke component; its composer-audit lock check is on by default.
@@ -62,7 +63,7 @@ Squire is the Citadel kit now: `build.sh`, the release script and the health che
 
 ### Added
 
-- PHP line 8.6r1 is selectable (`squire init --php 8.6r1`): the fallback base for it is the official `php:8.6.0-apache`, pinned by its multi-arch list digest. The default line stays 8.5r3. Citadel's 8.6r1 is ZTS with Apache prefork, with PEAR/PECL, mbstring, oci8, and redis and imagick built with remirepo patches; it has no xdebug, pcov or apcu. The fallback stand-in now builds on 8.6 with mbstring and redis 6.3.0 (patched).
+- PHP line 8.6r1 is selectable (`squire init --php 8.6r1`): the fallback base for it is the official `php:8.6.0-apache`, pinned by its multi-arch list digest. Citadel's 8.6r1 is ZTS with Apache prefork, with PEAR/PECL, mbstring, oci8, and redis and imagick built with remirepo patches; it has no xdebug, pcov or apcu. The fallback stand-in now builds on 8.6 with mbstring and redis 6.3.0 (patched).
 
 ### Changed
 

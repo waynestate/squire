@@ -17,6 +17,10 @@ vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](reference/commands.md).
 
+## Unreleased
+
+No breaks. A new app starts on the Citadel PHP line `8.6r1` (ZTS, official `php:8.6.0-apache`) and records it as `php` in `.squire.json`. An app that already has a `.squire.json` keeps its line; `squire update` never moves it. To move on purpose: `squire init --php 8.6r1`, then rebuild your image. The 8.6 image is ZTS and has no pecl and no mbstring until the kit's fallback builds them (it does since this release); xdebug and pcov have no stable 8.6 release, so run coverage on 8.5.
+
 ## 0.12.2 (2026-11-22)
 
 No breaks: a Laravel release whose `APP_ENV` is set to anything but `production` still goes on, but the warning it earns is loud now, and from Squire 0.13.0 the same check stops the release (D-133). Set `APP_ENV=production` in the Citadel dashboard for every Laravel app, pre-production included, before the stop arrives.
