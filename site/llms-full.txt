@@ -69,7 +69,7 @@ vendor/bin/squire init
 vendor/bin/squire doctor
 ```
 
-PHP `^8.3`. Tested on 8.3, 8.4 and 8.5. The package runs on your machine or in CI, not on Citadel; what lands on Citadel
+PHP `^8.3`. Tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or in CI, not on Citadel; what lands on Citadel
 is the scripts it wrote.
 
 ### Update notice
@@ -1039,6 +1039,8 @@ Source: https://squire.apps.wayne.edu/docs/changelog.html
 All notable changes to Squire are recorded here. The format follows Keep a Changelog; the project follows Semantic Versioning once 1.0 is out.
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
+
+- Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
 
 ### 0.13.1 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-1-2026-12-09)
 
@@ -2572,7 +2574,7 @@ A squire carries the kit and readies the armor before the knight charges, and th
 
 ### 1. Install Squire [#](https://squire.apps.wayne.edu/docs/guides/quick-start.html#1-install-squire)
 
-Squire is a dev dependency. It runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it writes. PHP `^8.3`, tested on 8.3, 8.4 and 8.5.
+Squire is a dev dependency. It runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it writes. PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6.
 
 ```bash
 composer require waynestate/squire --dev
@@ -2905,7 +2907,7 @@ Source: https://squire.apps.wayne.edu/docs/install.html
 
 ### Requirements [#](https://squire.apps.wayne.edu/docs/install.html#requirements)
 
-PHP `^8.3`, tested on 8.3, 8.4 and 8.5. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.
+PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.
 
 ### Install [#](https://squire.apps.wayne.edu/docs/install.html#install-1)
 

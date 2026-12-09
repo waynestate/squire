@@ -12,6 +12,8 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Changed: CI pins Preflight 0.15.0 (every component and the a11y checker copy); the php-test matrix now includes PHP 8.6.
+
 ## 0.13.1 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-1-2026-12-09)
 
 ### Fixed [#](https://squire.apps.wayne.edu/docs/changelog.html#fixed)

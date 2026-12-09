@@ -10,7 +10,7 @@ generator: Squire agent-ready
 
 ## Requirements [#](https://squire.apps.wayne.edu/docs/install.html#requirements)
 
-PHP `^8.3`, tested on 8.3, 8.4 and 8.5. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.
+PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.
 
 ## Install [#](https://squire.apps.wayne.edu/docs/install.html#install-1)
 

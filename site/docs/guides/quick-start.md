@@ -12,7 +12,7 @@ A squire carries the kit and readies the armor before the knight charges, and th
 
 ## 1. Install Squire [#](https://squire.apps.wayne.edu/docs/guides/quick-start.html#1-install-squire)
 
-Squire is a dev dependency. It runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it writes. PHP `^8.3`, tested on 8.3, 8.4 and 8.5.
+Squire is a dev dependency. It runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it writes. PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6.
 
 ```bash
 composer require waynestate/squire --dev
