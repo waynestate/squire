@@ -1719,8 +1719,10 @@ code.flag { white-space: nowrap; }
 }
 
 .roster__list {
+  /* Two across at every width but a phone's: the groups hold four and six
+     parts, so each row is full. Squire itself rides on the strap above. */
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
   margin: 0;
   padding: 0;
@@ -1755,10 +1757,6 @@ code.flag { white-space: nowrap; }
   display: block;
   font-family: var(--sq-display);
   color: var(--sq-green);
-}
-
-.roster__list .is-here {
-  outline: 2px solid var(--sq-gold-deep);
 }
 
 /* ------------------------------------------------ 9. limits, footer, toast */
@@ -1897,6 +1895,10 @@ code.flag { white-space: nowrap; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inspect { grid-template-columns: minmax(0, 1fr); }
   .roster { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .roster__list { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 860px) {

@@ -13,6 +13,7 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
+- Changed: the front page party lists each part once: Squire stays on the strap (you are here) and leaves the "Around your app" tiles, and both groups sit two across, so every row is full.
 
 ## 0.13.3 (2026-12-09) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-3-2026-12-09)
 

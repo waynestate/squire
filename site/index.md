@@ -232,7 +232,6 @@ Squire is one part of WELD, the Wayne State application stack. It rides last. Th
 - **[Rollcall](https://rollcall.apps.wayne.edu/)** every app answers “present”
 - **[ADVISOR](https://advisor.apps.wayne.edu/)** what applies, and what next
 - **[Drawbridge](https://drawbridge.apps.wayne.edu/)** the Citadel sign-in gateway
-- **Squire** the Citadel kit
 - **[Parity](https://parity.apps.wayne.edu/)** Citadel on your computer
 - **PEREGRINE** Markdown to accessible PDF
 

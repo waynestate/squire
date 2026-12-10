@@ -6,6 +6,7 @@ Versioning once 1.0 is out.
 ## [Unreleased]
 
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
+- Changed: the front page party lists each part once: Squire stays on the strap (you are here) and leaves the "Around your app" tiles, and both groups sit two across, so every row is full.
 
 ## 0.13.3 (2026-12-09)
 
