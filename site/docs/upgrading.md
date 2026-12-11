@@ -18,6 +18,10 @@ vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
 
+## 0.13.5 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-5-2026-12-11)
+
+Nothing to do in an app. This release changes Squire's own CI only: the Oracle image publish jobs read `IMAGE_REGISTRY`, `IMAGE_REGISTRY_USER` and `IMAGE_REGISTRY_TOKEN`.
+
 ## 0.13.4 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-4-2026-12-11)
 
 Nothing to do unless your site ships Markdown or BibTeX files to download. The static front controller (`deploy/public/index.php`) now sends `.bib` as `application/x-bibtex`, and serves a `.md` that is not a page's twin when the app sets `SQUIRE_STATIC_SERVE_MD=1`; without the variable a README in `site/` stays private, as before. The raw controller gains the `.bib` type. `public/index.php` is the app's own file in a raw app, so take that line by hand.

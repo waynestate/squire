@@ -12,6 +12,10 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## 0.13.5 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-5-2026-12-11)
+
+- Changed: CI: the Oracle image publish jobs read neutral variable names, `IMAGE_REGISTRY`, `IMAGE_REGISTRY_USER` and `IMAGE_REGISTRY_TOKEN`, in place of the old registry-named ones (`.gitlab-ci.yml`, `scripts/oracle-image-publish.sh`, the hardening test). Nothing to do in an app.
+
 ## 0.13.4 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-4-2026-12-11)
 
 - Added: the static and raw front controllers know `.bib` (`application/x-bibtex; charset=utf-8`, revalidated on every load like the other data files).
