@@ -43,13 +43,12 @@
 <h2 id="move-an-app-over">Move an app <span class="docs-heading-tail"><span>over</span><a class="docs-heading-link" aria-label="Link to this section" href="#move-an-app-over">#</a></span></h2>
 <p>Parity is one program, <code>parity</code>, for Windows, macOS and Linux (x64 and arm64). It runs on Docker or Podman (Podman is recommended) and needs no PHP or Composer on your computer. <a rel="noopener" href="https://git.wayne.edu/enterprise-apps/parity">Parity's README</a> has the install line for each OS. Then, in the app's folder:</p>
 <!-- docs-test: skip needs Parity and a container engine -->
-<pre tabindex="0"><code class="language-sh">parity check                 # what to fix on this computer, one finding per line
-parity init --from-squire    # writes parity.json from the kit's files (it reads them, deletes none)
-parity image get             # Citadel's image, checked against Citadel's, byte for byte
-parity up                    # build, start, and print the address
+<pre tabindex="0"><code class="language-sh">parity check      # what to fix on this computer, one finding per line
+parity init       # writes parity.json from what is in the folder; add --mysql for a Laravel app
+parity image get  # Citadel's image, checked against Citadel's, byte for byte
+parity up         # build, start, and print the address
 </code></pre>
-<p><code>parity init --from-squire</code> reads <code>docker-compose.squire.yml</code>, <code>.env.squire.example</code> and <code>.env.squire</code>. It carries the kit's settings over (base image, public folder, ports, database name, time zone, deployments) and leaves passwords and every other value behind; Parity makes its own local passwords. Two differences to expect: Parity runs Citadel's own <code>php.ini</code>, not the kit's hardened one, and the kit's <code>scheduler</code> and <code>worker</code> services become one cron entry that runs Laravel's scheduler every minute, because Citadel has cron and no services.</p>
-<p>An app with no kit (a fresh <code>squire init</code> writes none) starts with plain <code>parity init</code>.</p>
+<p>Only an app that still has the old kit files (<code>docker-compose.squire.yml</code>, <code>.env.squire.example</code> and <code>.env.squire</code>) runs <code>parity init --from-squire</code> instead of <code>parity init</code>: it reads those files and carries the kit's settings over (base image, public folder, ports, database name, time zone, deployments) and leaves passwords and every other value behind; Parity makes its own local passwords. Two differences to expect: Parity runs Citadel's own <code>php.ini</code>, not the kit's hardened one, and the kit's <code>scheduler</code> and <code>worker</code> services become one cron entry that runs Laravel's scheduler every minute, because Citadel has cron and no services.</p>
 <h2 id="then-delete-the-kit-files">Then delete the kit <span class="docs-heading-tail"><span>files</span><a class="docs-heading-link" aria-label="Link to this section" href="#then-delete-the-kit-files">#</a></span></h2>
 <p>Once <code>parity up</code> serves the app, delete what is left of the kit and commit:</p>
 <!-- docs-test: skip needs a real project -->

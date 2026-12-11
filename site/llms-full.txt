@@ -61,6 +61,18 @@ The pages under `docs/` build into the committed site at `site/docs/`: rebuild w
   [Parity](https://git.wayne.edu/enterprise-apps/parity)'s job; Squire's own parity kit left in 0.12.0.
 - Squire's maintainers send platform improvement proposals to the platform team privately. Squire never touches a server.
 
+### Getting access
+
+Five things stand between you and the first command. Three are one-time setup; two only matter when your app goes live.
+
+1. **The VPN.** Off campus, git.wayne.edu over SSH works only while GlobalProtect (the WSU VPN) is connected. A "connection timed out" on port 22 means the VPN is down.
+2. **A git.wayne.edu sign-in.** Either an SSH key added to your git.wayne.edu profile, or HTTPS with Git's credential manager (it asks once, then remembers).
+3. **The `enterprise-apps` group.** Ask Enterprise Applications to add you. Playbook (which `sourdough new` reads) and `images` (which `parity image get` reads) are private, so without it git answers "not found".
+4. **A registered CAS service URL**, only for a deployed app (local work signs in with the fake driver). The CAS administrators register it: send them your app's public URL.
+5. **A Citadel app**, only when you deploy. The Citadel administrators create it.
+
+Not live yet: DRAWBRIDGE (the sign-in gateway in front of Citadel apps) and the Entra roles that come with it. Apps sign in with CAS today.
+
 ### Install
 
 ```
@@ -1040,6 +1052,7 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+- Docs: "Moved to Parity" leads with plain parity init (an app with no kit files has nothing for --from-squire to read) and the README carries the Getting access section.
 - Site: `assets/stack-env.js` knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local `site/` folder. Until now the falcon flew every preview straight to production.
 - Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and the front page's parts list links its name to peregrine.apps.wayne.edu.
 - Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`, and the README cast tile where there is one), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
@@ -2063,15 +2076,13 @@ Squire 0.12.0 removed its parity kit. To run your app on Citadel's own PHP image
 Parity is one program, `parity`, for Windows, macOS and Linux (x64 and arm64). It runs on Docker or Podman (Podman is recommended) and needs no PHP or Composer on your computer. [Parity's README](https://git.wayne.edu/enterprise-apps/parity) has the install line for each OS. Then, in the app's folder:
 
 ```sh
-parity check                 # what to fix on this computer, one finding per line
-parity init --from-squire    # writes parity.json from the kit's files (it reads them, deletes none)
-parity image get             # Citadel's image, checked against Citadel's, byte for byte
-parity up                    # build, start, and print the address
+parity check      # what to fix on this computer, one finding per line
+parity init       # writes parity.json from what is in the folder; add --mysql for a Laravel app
+parity image get  # Citadel's image, checked against Citadel's, byte for byte
+parity up         # build, start, and print the address
 ```
 
-`parity init --from-squire` reads `docker-compose.squire.yml`, `.env.squire.example` and `.env.squire`. It carries the kit's settings over (base image, public folder, ports, database name, time zone, deployments) and leaves passwords and every other value behind; Parity makes its own local passwords. Two differences to expect: Parity runs Citadel's own `php.ini`, not the kit's hardened one, and the kit's `scheduler` and `worker` services become one cron entry that runs Laravel's scheduler every minute, because Citadel has cron and no services.
-
-An app with no kit (a fresh `squire init` writes none) starts with plain `parity init`.
+Only an app that still has the old kit files (`docker-compose.squire.yml`, `.env.squire.example` and `.env.squire`) runs `parity init --from-squire` instead of `parity init`: it reads those files and carries the kit's settings over (base image, public folder, ports, database name, time zone, deployments) and leaves passwords and every other value behind; Parity makes its own local passwords. Two differences to expect: Parity runs Citadel's own `php.ini`, not the kit's hardened one, and the kit's `scheduler` and `worker` services become one cron entry that runs Laravel's scheduler every minute, because Citadel has cron and no services.
 
 ### Then delete the kit files [#](https://squire.apps.wayne.edu/docs/guides/local-parity.html#then-delete-the-kit-files)
 
