@@ -12,6 +12,7 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+- Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and the front page's parts list links its name to peregrine.apps.wayne.edu.
 - Changed: PEREGRINE's cast mark is now the rounded tile rendered from its traced app icon (`site/assets/marks/peregrine.png`, and the README cast tile where there is one), so it sits in the cast like its neighbors instead of as a square. Same falcon, better posture.
 - Changed: PEREGRINE joins the cast lists (in development, no release or site yet).
 - Changed: the front page party lists each part once: Squire stays on the strap (you are here) and leaves the "Around your app" tiles, and both groups sit two across, so every row is full.
