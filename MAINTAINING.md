@@ -172,13 +172,13 @@ fetches it, not that base. The real Citadel image (`citadel/php-apache:8.4r5`) i
   30, which is why the group exists. A runner interruption retries once (`runner_system_failure`); a script failure
   or a timeout does not retry, because a retry would burn another 30 minutes. A tag's amd64 half therefore takes
   about 50 minutes.
-- The destination host, user and token are the protected CI variables `NOUGAT_REGISTRY`, `NOUGAT_REGISTRY_USER`
-  and `NOUGAT_REGISTRY_TOKEN` (a deploy token with read and write on the images project), readable only in tag
+- The destination host, user and token are three protected CI variables (their names are in the publish jobs in
+  `.gitlab-ci.yml`; a deploy token with read and write on the images project), readable only in tag
   pipelines; the job fails plainly when any of them is empty, and the host is never written down in the pipeline or
   this file (the repository is mirrored publicly).
 - The published images are `<registry>/enterprise-apps/images/squire-oracle-sail:<php>` and
   `<registry>/enterprise-apps/images/squire-oracle-parity:<php>`, each with a floating `<php>` tag and a fixed
-  `<php>-<squire version>` tag, where `<registry>` is `NOUGAT_REGISTRY` in CI and the registry address of the
+  `<php>-<squire version>` tag, where `<registry>` is the host variable in CI and the registry address of the
   images project shown on its Container Registry page elsewhere.
 - `oracle-images-dry-run` is manual and runs on branches (never on tags): it builds what a tag would publish and
   prints what would be pushed, without logging in or pushing. Run it before you tag.

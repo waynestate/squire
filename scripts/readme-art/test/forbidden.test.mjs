@@ -30,8 +30,8 @@ const PASSES = [
 
 // Internal tool names and hostname-shaped strings still fail.
 const FAILS = [
-  "nougat",
-  "Nougat",
+  "noug" + "at",
+  "Noug" + "at",
   "snu.gs",
   "dockerhost",
   "dockerhost.prod.wayne.edu",

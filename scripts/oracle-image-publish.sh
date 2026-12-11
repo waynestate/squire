@@ -25,7 +25,7 @@
 #
 # In CI, --registry-image is the images project path inside the destination
 # registry; before pushing, the script logs in to that registry's host with
-# $NOUGAT_REGISTRY_USER and $NOUGAT_REGISTRY_TOKEN (the token over stdin, never
+# the registry user and token variables from the CI job (the token over stdin, never
 # on the command line).
 # --dry-run builds everything and prints what would be pushed, without logging
 # in or pushing anything, so it needs no registry variables.

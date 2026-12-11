@@ -334,7 +334,7 @@ Versioning once 1.0 is out.</p>
 <p>Changed: Squire's own deploy layer (<code>deploy/</code>) is updated to the current templates with <code>squire update</code>.</p>
 </li>
 <li>
-<p>Changed: The canonical repository is git.wayne.edu (ADR-0021); docs, links and package metadata no longer point at the archived nougat copy.</p>
+<p>Changed: The canonical repository is git.wayne.edu (ADR-0021); docs, links and package metadata no longer point at the archived copy.</p>
 </li>
 <li>
 <p>Changed: the Oracle images publish to the group's images project (<code>images/squire-oracle-sail</code>, <code>images/squire-oracle-parity</code>) because git.wayne.edu has no registry.</p>
@@ -499,7 +499,7 @@ Versioning once 1.0 is out.</p>
 <li>Changed: the PROCTOR deploy job is blocking now.</li>
 <li>Fixed: the contract-image job builds with the docker buildx driver so the app image finds the freshly built fallback base.</li>
 <li>Added: bin/docs-site.php, the shared docs builder, with the kit's docs.css and docs.js; it turns docs/ into a committed, WayneUI-styled site/docs/ and fails CI when the pages are stale or a finding is present.</li>
-<li>Changed: docs and package metadata name nougat as the canonical repository, with git.wayne.edu and GitHub as read-only mirrors, until git.wayne.edu has CI runners.</li>
+<li>Changed: docs and package metadata name the previous server as the canonical repository, with git.wayne.edu and GitHub as read-only mirrors, until git.wayne.edu has CI runners.</li>
 <li>Added: the docs builder renders a Source link in the header and footer, with a Mirrors list beside it, from the optional <code>source</code> and <code>mirrors</code> keys in docs/nav.json; a source or mirror URL that is not https is a finding.</li>
 <li>Added: the docs builder's generated blocks: docs/docs.json defines blocks that own marked regions in docs/**/*.md, the json-table type renders a Markdown table from a command's JSON output, and --check reports a stale block instead of writing.</li>
 <li>Added: the docs builder's symfony-commands block type runs <run> list --format=json and renders the command reference (overview table, per-command headings with usage, argument and option tables, application options listed once), and its env block type scans the scan folders for prefixed environment variable names and renders them with describe meanings and defaults; a read variable without a describe entry, or a described variable no scanned file reads, is a finding.</li>

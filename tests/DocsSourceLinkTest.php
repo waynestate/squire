@@ -140,7 +140,7 @@ final class DocsSourceLinkTest extends SquireTestCase
         // The builder takes every repo link from nav.json, so no host is hard-coded here, whatever the instance:
         // not the canonical home (git.wayne.edu), not the GitHub mirror, not the archived copy.
         $source = (string) file_get_contents(self::generator());
-        foreach (['github.com', 'git.wayne.edu', 'nougat', 'snu.gs'] as $host) {
+        foreach (['github.com', 'git.wayne.edu', 'noug' . 'at', 'snu.gs'] as $host) {
             self::assertStringNotContainsString($host, $source, "bin/docs-site.php must not name {$host}.");
         }
     }
