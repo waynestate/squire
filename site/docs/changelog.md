@@ -12,6 +12,10 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## 0.13.4 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-4-2026-12-11)
+
+- Added: the static and raw front controllers know `.bib` (`application/x-bibtex; charset=utf-8`, revalidated on every load like the other data files).
+- Added: the static front controller serves a Markdown file that is not a page's twin when the app sets `SQUIRE_STATIC_SERVE_MD=1` (an app that ships sources to download, PEREGRINE's site, was working around it with `.txt` copies). The default is unchanged: a README in `site/` stays private. `public/index.php` is the app's own file, so `squire update` rewrites the static one only where the app never edited it; a raw app takes the `.bib` line by hand.
 - Docs: "Moved to Parity" leads with plain parity init (an app with no kit files has nothing for --from-squire to read) and the README carries the Getting access section.
 - Site: `assets/stack-env.js` knows PEREGRINE, so a pre-production page links PEREGRINE's pre-production site and a dev page links its local `site/` folder. Until now the falcon flew every preview straight to production.
 - Changed: PEREGRINE is out (0.1.0), so it joins the cast as a full member: its README cast tile links to its repository on git.wayne.edu (it was a bare image, so it could not be clicked), and the front page's parts list links its name to peregrine.apps.wayne.edu.

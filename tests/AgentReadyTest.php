@@ -344,11 +344,12 @@ final class AgentReadyTest extends SquireTestCase
     }
 
     /** A static app: deploy/public/index.php, a HELMET stub, and site/ beside it; returns the port. */
-    private function serveStatic(): int
+    private function serveStatic(array $env = []): int
     {
         $dir = $this->site();
         self::assertSame(0, $this->generate('--root=' . $dir)['code']);
         $this->put($dir, 'site/README.md', "# private\n");
+        $this->put($dir, 'site/refs.bib', "@book{a, title={T}}\n");
         $this->put($dir, 'site/docs/index.html', "<!doctype html><title>Docs</title><main><h1>Docs</h1></main>\n");
         $this->put($dir, 'site/assets/app.js', "document.title = 'v2';\n");
         $this->put($dir, 'site/assets/mark.png', "\x89PNG\r\n");
@@ -362,6 +363,7 @@ final class AgentReadyTest extends SquireTestCase
             [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']],
             $pipes,
             $dir . '/deploy/public',
+            $env === [] ? null : array_merge(getenv(), $env),
         );
         for ($i = 0; $i < 50; ++$i) {
             $probe = @fsockopen('127.0.0.1', $port, $errno, $error, 0.2);
@@ -429,6 +431,29 @@ final class AgentReadyTest extends SquireTestCase
         $sitemap = $this->get($port, '/sitemap.xml');
         self::assertSame(200, $sitemap['status']);
         self::assertStringContainsString('Content-Type: application/xml', $sitemap['headers']);
+    }
+
+    public function testABibFileIsServedAsBibtex(): void
+    {
+        $bib = $this->get($this->serveStatic(), '/refs.bib');
+        self::assertSame(200, $bib['status']);
+        self::assertStringContainsString('Content-Type: application/x-bibtex; charset=utf-8', $bib['headers']);
+        self::assertStringContainsString('@book{a', $bib['body']);
+    }
+
+    public function testAppsThatShipMarkdownOnPurposeCanServeItAndTheDefaultStaysPrivate(): void
+    {
+        self::assertSame(404, $this->get($this->serveStatic(), '/README.md')['status']);
+        proc_terminate($this->server);
+        proc_close($this->server);
+        $this->server = null;
+
+        $port = $this->serveStatic(['SQUIRE_STATIC_SERVE_MD' => '1']);
+        $readme = $this->get($port, '/README.md');
+        self::assertSame(200, $readme['status']);
+        self::assertStringContainsString('Content-Type: text/markdown; charset=utf-8', $readme['headers']);
+        self::assertStringContainsString('# private', $readme['body']);
+        self::assertSame(404, $this->get($port, '/missing.md')['status']);
     }
 
     public function testScriptsRevalidateOnEveryLoadAndImagesKeepAnHour(): void

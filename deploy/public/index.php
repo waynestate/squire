@@ -13,7 +13,8 @@ declare(strict_types=1);
  * for index.html, written by Squire's bin/agent-ready.php) is sent as that
  * twin to a client that asks for text/markdown, and every HTML answer
  * points at its twin with a Link header. A twin can also be fetched by its
- * own name. Any other .md in the site folder (a README) stays private.
+ * own name. Any other .md in the site folder (a README) stays private, unless the
+ * app sets SQUIRE_STATIC_SERVE_MD=1 because it ships Markdown on purpose (sources to download).
  *
  * The site folder comes from SQUIRE_STATIC_ROOT when that variable is set and non-empty: a path relative to
  * public/, the directory this file sits in. Otherwise it is ../../site, because the app lives in deploy/
@@ -98,7 +99,9 @@ if ($resolved === false
 }
 
 // A .md is served only when it is a page's twin: the .html of the same name sits beside it.
+// An app that ships Markdown on purpose (sources to download) opts in with SQUIRE_STATIC_SERVE_MD=1.
 if (strtolower(pathinfo($resolved, PATHINFO_EXTENSION)) === 'md'
+    && !in_array(getenv('SQUIRE_STATIC_SERVE_MD'), ['1', 'true'], true)
     && !is_file(substr($resolved, 0, -3) . '.html')
 ) {
     $notFound();
@@ -133,6 +136,7 @@ $mime = [
     'ttf' => 'font/ttf',
     'txt' => 'text/plain; charset=utf-8',
     'md' => 'text/markdown; charset=utf-8',
+    'bib' => 'application/x-bibtex; charset=utf-8',
     'xml' => 'application/xml; charset=utf-8',
     'webmanifest' => 'application/manifest+json; charset=utf-8',
     'pdf' => 'application/pdf',
@@ -239,7 +243,7 @@ if ($extension === 'html') {
 // still caches; it only revalidates): the HTML is never cached, so an hour-long
 // script under a fresh page would run last release's code on this release's page.
 // Images and fonts keep an hour.
-$revalidate = ['css', 'js', 'mjs', 'json', 'md', 'txt', 'xml', 'webmanifest'];
+$revalidate = ['css', 'js', 'mjs', 'json', 'md', 'bib', 'txt', 'xml', 'webmanifest'];
 $cacheControl = in_array($extension, $revalidate, true) ? 'no-cache' : 'public, max-age=3600';
 $stat = stat($resolved);
 $etag = '"' . sha1($stat['mtime'] . '-' . $stat['size']) . '"';

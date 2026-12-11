@@ -109,6 +109,7 @@ $mime = [
     'ttf' => 'font/ttf',
     'txt' => 'text/plain; charset=utf-8',
     'md' => 'text/markdown; charset=utf-8',
+    'bib' => 'application/x-bibtex; charset=utf-8',
     'xml' => 'application/xml; charset=utf-8',
     'webmanifest' => 'application/manifest+json; charset=utf-8',
     'pdf' => 'application/pdf',
@@ -190,7 +191,7 @@ if ($publicRoot !== false && $path !== '/' && ($method === 'GET' || $method === 
         // still caches; it only revalidates): the HTML is never cached, so an hour-long
         // script under a fresh page would run last release's code on this release's page.
         // Images and fonts keep an hour.
-        $revalidate = ['css', 'js', 'mjs', 'json', 'md', 'txt', 'xml', 'webmanifest'];
+        $revalidate = ['css', 'js', 'mjs', 'json', 'md', 'bib', 'txt', 'xml', 'webmanifest'];
         $cacheControl = in_array($served, $revalidate, true) ? 'no-cache' : 'public, max-age=3600';
         $stat = stat($resolved);
         $etag = '"' . sha1($stat['mtime'] . '-' . $stat['size']) . '"';
