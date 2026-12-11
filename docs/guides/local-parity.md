@@ -13,15 +13,13 @@ Parity is one program, `parity`, for Windows, macOS and Linux (x64 and arm64). I
 
 <!-- docs-test: skip needs Parity and a container engine -->
 ```sh
-parity check                 # what to fix on this computer, one finding per line
-parity init --from-squire    # writes parity.json from the kit's files (it reads them, deletes none)
-parity image get             # Citadel's image, checked against Citadel's, byte for byte
-parity up                    # build, start, and print the address
+parity check      # what to fix on this computer, one finding per line
+parity init       # writes parity.json from what is in the folder; add --mysql for a Laravel app
+parity image get  # Citadel's image, checked against Citadel's, byte for byte
+parity up         # build, start, and print the address
 ```
 
-`parity init --from-squire` reads `docker-compose.squire.yml`, `.env.squire.example` and `.env.squire`. It carries the kit's settings over (base image, public folder, ports, database name, time zone, deployments) and leaves passwords and every other value behind; Parity makes its own local passwords. Two differences to expect: Parity runs Citadel's own `php.ini`, not the kit's hardened one, and the kit's `scheduler` and `worker` services become one cron entry that runs Laravel's scheduler every minute, because Citadel has cron and no services.
-
-An app with no kit (a fresh `squire init` writes none) starts with plain `parity init`.
+Only an app that still has the old kit files (`docker-compose.squire.yml`, `.env.squire.example` and `.env.squire`) runs `parity init --from-squire` instead of `parity init`: it reads those files and carries the kit's settings over (base image, public folder, ports, database name, time zone, deployments) and leaves passwords and every other value behind; Parity makes its own local passwords. Two differences to expect: Parity runs Citadel's own `php.ini`, not the kit's hardened one, and the kit's `scheduler` and `worker` services become one cron entry that runs Laravel's scheduler every minute, because Citadel has cron and no services.
 
 ## Then delete the kit files
 
