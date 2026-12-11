@@ -549,9 +549,9 @@ final class ImageHardeningTest extends SquireTestCase
         $ci = $this->repoFile('.gitlab-ci.yml');
         self::assertMatchesRegularExpression('/^\.oracle-platforms:\n  variables:\n    SQUIRE_BUILD_AMD64: "1"$/m', $ci);
         foreach ([
-            'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --tag "$CI_COMMIT_TAG" --platforms arm64 --stage --registry-image "$NOUGAT_REGISTRY/$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME"',
-            'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --tag "$CI_COMMIT_TAG" --platforms amd64 --stage --registry-image "$NOUGAT_REGISTRY/$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME"',
-            'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --tag "$CI_COMMIT_TAG" --platforms "$ORACLE_PLATFORMS" --assemble --registry-image "$NOUGAT_REGISTRY/$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME"',
+            'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --tag "$CI_COMMIT_TAG" --platforms arm64 --stage --registry-image "$IMAGE_REGISTRY/$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME"',
+            'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --tag "$CI_COMMIT_TAG" --platforms amd64 --stage --registry-image "$IMAGE_REGISTRY/$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME"',
+            'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --tag "$CI_COMMIT_TAG" --platforms "$ORACLE_PLATFORMS" --assemble --registry-image "$IMAGE_REGISTRY/$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME"',
             'scripts/oracle-image-publish.sh --flavour "$FLAVOUR" --php "$PHP" --platforms arm64 --stage --registry-image "$CI_PROJECT_NAMESPACE/images/$CI_PROJECT_NAME" --dry-run',
         ] as $line) {
             self::assertStringContainsString($line, $ci, 'the tag pipeline stages each half and assembles the list');

@@ -189,14 +189,14 @@ bud() {
 # stdin, never on the command line. It sets authfile and push_args for the
 # push commands that follow.
 login_to_registry() {
-    if [ -z "${NOUGAT_REGISTRY_USER:-}" ] || [ -z "${NOUGAT_REGISTRY_TOKEN:-}" ]; then
-        echo "oracle-image-publish: NOUGAT_REGISTRY_USER and NOUGAT_REGISTRY_TOKEN must be set to push" >&2
+    if [ -z "${IMAGE_REGISTRY_USER:-}" ] || [ -z "${IMAGE_REGISTRY_TOKEN:-}" ]; then
+        echo "oracle-image-publish: IMAGE_REGISTRY_USER and IMAGE_REGISTRY_TOKEN must be set to push" >&2
         exit 1
     fi
     registry_host="${registry_image%%/*}"
     authfile="$workdir/auth.json"
     echo "[squire] ==> logging in to ${registry_host}"
-    printf '%s\n' "$NOUGAT_REGISTRY_TOKEN" | buildah login --authfile "$authfile" -u "$NOUGAT_REGISTRY_USER" --password-stdin "$registry_host"
+    printf '%s\n' "$IMAGE_REGISTRY_TOKEN" | buildah login --authfile "$authfile" -u "$IMAGE_REGISTRY_USER" --password-stdin "$registry_host"
     push_args=(--authfile "$authfile")
 }
 
