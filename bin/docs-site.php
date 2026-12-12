@@ -87,7 +87,8 @@ use League\CommonMark\Util\Xml;
  *   php bin/docs-site.php [--root=.]                 write site/docs/ from docs/
  *   php bin/docs-site.php [--root=.] --check         write nothing; exit 1 on stale pages or findings
  *   php bin/docs-site.php [--root=.] --examples      run the tested examples; exit 1 on any finding
- *   php bin/docs-site.php --sync-to=<repo>           from Squire only: copy the kit and this file
+ *   php bin/docs-site.php --sync-to=<repo> [--sync-bin=<path>]   from Squire only: copy the kit and this file;
+ *                                                              the builder lands where the repo keeps it, or at <path>
  *   php bin/docs-site.php --rehash                   from Squire only: record the kit's hashes below
  *
  * The only package it loads is league/commonmark, from <root>/vendor/autoload.php (falling back to this
@@ -3762,7 +3763,8 @@ function docs_site_main(array $argv): int
 {
     $usage = "Usage: php bin/docs-site.php [--root=.] [--check] [--require-tag] [--require-release] [--block-dir=<path>]\n"
         ."       php bin/docs-site.php [--root=.] --examples (run the tested examples; exit 1 on any finding)\n"
-        ."       php bin/docs-site.php --sync-to=<repo>   (from Squire: copy the kit and this file)\n"
+        ."       php bin/docs-site.php --sync-to=<repo> [--sync-bin=<path>]   (from Squire: copy the kit and\n"
+        ."                                                                    this file; the builder lands where the repo keeps it, or at <path>)\n"
         ."       php bin/docs-site.php --rehash           (from Squire: record the kit's hashes)\n";
     $root = '.';
     $check = false;
@@ -3771,6 +3773,7 @@ function docs_site_main(array $argv): int
     $blockDir = null;
     $examples = false;
     $syncTo = null;
+    $syncBin = null;
     $rehash = false;
     foreach (array_slice($argv, 1) as $arg) {
         if ($arg === '--rehash') {
@@ -3779,6 +3782,8 @@ function docs_site_main(array $argv): int
             $root = substr($arg, 7);
         } elseif (str_starts_with($arg, '--sync-to=')) {
             $syncTo = substr($arg, 10);
+        } elseif (str_starts_with($arg, '--sync-bin=')) {
+            $syncBin = substr($arg, 11);
         } elseif ($arg === '--check') {
             $check = true;
         } elseif ($arg === '--require-tag') {
@@ -3804,8 +3809,11 @@ function docs_site_main(array $argv): int
         if ($rehash) {
             return docs_site_rehash();
         }
+        if ($syncBin !== null && $syncTo === null) {
+            throw new DocsSiteError('--sync-bin names the builder for --sync-to; give --sync-to as well.');
+        }
         if ($syncTo !== null) {
-            return docs_site_sync($syncTo);
+            return docs_site_sync($syncTo, $syncBin);
         }
         $root = rtrim($root, '/\\');
         if ($examples) {
@@ -3975,15 +3983,50 @@ function docs_site_rehash(): int
     return 0;
 }
 
-/** Copies the kit and this file into a repo. Only Squire has the kit, so only Squire can sync. */
-function docs_site_sync(string $repo): int
+/**
+ * The builder's destination in the target repo, relative to it: $bin when given (refused when it would leave the
+ * repo), else bin/docs-site.php when that copy exists, else the single docs-site.php one level down (a repo like
+ * Parity keeps its builder in site-build/bin/), else bin/docs-site.php as for a fresh repo. A repo that already
+ * keeps a copy gets it updated in place, never a second copy.
+ */
+function docs_site_bin_destination(string $repo, ?string $bin): string
+{
+    if ($bin !== null) {
+        $bin = str_replace('\\', '/', $bin);
+        if ($bin === '' || str_starts_with($bin, '/') || preg_match('/^[A-Za-z]:/', $bin) === 1 || str_contains($bin, '..')) {
+            throw new DocsSiteError('--sync-bin must be a path relative to the repo, without absolute paths or "..".');
+        }
+
+        return $bin;
+    }
+    if (is_file($repo.'/bin/docs-site.php')) {
+        return 'bin/docs-site.php';
+    }
+    $flat = str_replace('\\', '/', $repo);
+    $nested = glob($flat.'/*/bin/docs-site.php') ?: [];
+    if (count($nested) === 1) {
+        $relative = substr($nested[0], strlen($flat) + 1);
+        fwrite(STDOUT, "builder found at {$relative}\n");
+
+        return $relative;
+    }
+
+    return 'bin/docs-site.php';
+}
+
+/**
+ * Copies the kit and this file into a repo. Only Squire has the kit, so only Squire can sync. $bin names the
+ * builder's path relative to the repo; when null, the repo's own copy is found (see docs_site_bin_destination).
+ */
+function docs_site_sync(string $repo, ?string $bin = null): int
 {
     $kit = dirname(__DIR__).'/kit/docs';
     if (! is_dir($kit)) {
         throw new DocsSiteError('--sync-to runs from Squire, where the kit lives (kit/docs/). This copy has no kit.');
     }
     $repo = rtrim($repo, '/\\');
-    $copies = [__FILE__ => $repo.'/bin/docs-site.php'];
+    $destination = docs_site_bin_destination($repo, $bin);
+    $copies = [__FILE__ => $repo.'/'.$destination];
     foreach (array_keys(DocsKit::FILES) as $relative) {
         $copies[$kit.'/'.basename($relative)] = $repo.'/site/'.$relative;
     }
@@ -4001,7 +4044,7 @@ function docs_site_sync(string $repo): int
         }
         fwrite(STDOUT, "synced {$to}\n");
     }
-    fwrite(STDOUT, "Kit synced. Now run php bin/docs-site.php in {$repo} and commit.\n");
+    fwrite(STDOUT, "Kit synced. Now run php {$destination} in {$repo} and commit.\n");
 
     return 0;
 }
