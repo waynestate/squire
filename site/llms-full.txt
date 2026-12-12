@@ -246,8 +246,9 @@ per file, in the order of `docs/nav.json`, with a sidebar, an "On this page" lis
 stamped from the top of `CHANGELOG.md`. The optional `source` and `mirrors` keys in `docs/nav.json` render a Source link
 in the header and footer, with the mirrors beside it, so the canonical repo home is one config value, never a hard-coded
 URL. Pages are styled by WayneUI plus the kit's `docs.css` and `docs.js` in the site's
-`assets/` folder, so every stack repo reads the same way. `docs.js` adds a copy button to every code block (it says
-Copied or Failed, and tells screen readers too; over the code it keeps its resting width and shows a check or a cross
+`assets/` folder, so every stack repo reads the same way. `docs.js` adds a copy button to every code block, in a strip
+across the top of the block so a long line scrolls under the strip and never under the button (it says Copied or Failed,
+and tells screen readers too; where a theme puts it over the code it keeps its resting width and shows a check or a cross
 when the word would not fit, so it never covers the first line) and puts a block that scrolls sideways in the tab order, so a
 keyboard can reach it (a block inside a code tab is measured again when its tab shows). Squire owns the kit, and a repo takes a new version from a
 Squire checkout with `php bin/docs-site.php --sync-to=`, which copies the kit and the tool itself. The repo then
@@ -1078,6 +1079,7 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
 - Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
+- Fixed: in the docs kit the Copy button no longer sits on top of long code lines. A block with docs.js opens with a strip (`--dk-copy-band`, 2.75rem) and Copy rides in it, 30px tall (`--dk-copy-size`, above the 24px AA target size) and centered in the strip, so a line that scrolls sideways passes under the strip and never under the button, at any width and any scroll position. Measured on Squire's 28 pages with the kit alone: Copy covered code in 39 of 52 blocks at 320px, 27 at 768px and 19 at 1280px; now in none. Print drops the button and its strip. A theme that lays out the button itself (a gutter beside the code, its own strip) sets the pre's padding and keeps its layout; other sites get the strip on their next kit sync.
 
 ### 0.13.5 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-5-2026-12-11)
 
@@ -1702,7 +1704,7 @@ For maintainers of other stack repos: this page explains how Squire's docs build
 
 ### How the build works [#](https://squire.apps.wayne.edu/docs/guides/docs-builder.html#how-the-build-works)
 
-`bin/docs-site.php` turns the Markdown under `docs/` into committed, accessible HTML pages under `site/docs/`: one page per file, in the order of `docs/nav.json`, with a sidebar, an "On this page" list, prev and next links, and the version stamped from the top of `CHANGELOG.md`. The optional `source` and `mirrors` keys in `docs/nav.json` render a Source link in the header and footer, with the mirrors beside it, so the canonical repo home is one config value, never a hard-coded URL. Pages are styled by WayneUI plus the kit's `docs.css` and `docs.js` in the site's `assets/` folder, so every stack repo reads the same way. The same stamp lands on the front page: any element in a top-level `site/*.html` page that carries `data-docs-version` gets it as its text, and `--check` reports that page stale after a release (see [Theming your docs](https://squire.apps.wayne.edu/docs/guides/theming.html)). `docs.js` adds a copy button to each code block; it says Copied or Failed where there is room, and over the code it keeps its resting width and shows a check or a cross instead, so it never covers a line. Tables fit their column: each body cell carries its column's header in `data-label`, so a table of three or more columns becomes one card per row when the table is 560 px wide or less (a container query, so a tablet beside the sidebar gets cards too), and a long code token in a cell gets a `<wbr>` at its slashes, underscores, commas, colons and dots before a letter (a digest, every 16 characters) so it wraps at a seam; the first column of a wider table keeps its names whole. A table that still cannot fit, on the narrowest phones, scrolls inside a keyboard-focusable region.
+`bin/docs-site.php` turns the Markdown under `docs/` into committed, accessible HTML pages under `site/docs/`: one page per file, in the order of `docs/nav.json`, with a sidebar, an "On this page" list, prev and next links, and the version stamped from the top of `CHANGELOG.md`. The optional `source` and `mirrors` keys in `docs/nav.json` render a Source link in the header and footer, with the mirrors beside it, so the canonical repo home is one config value, never a hard-coded URL. Pages are styled by WayneUI plus the kit's `docs.css` and `docs.js` in the site's `assets/` folder, so every stack repo reads the same way. The same stamp lands on the front page: any element in a top-level `site/*.html` page that carries `data-docs-version` gets it as its text, and `--check` reports that page stale after a release (see [Theming your docs](https://squire.apps.wayne.edu/docs/guides/theming.html)). `docs.js` adds a copy button to each code block, in a strip across the top of the block, so a long line scrolls sideways under the strip and never under the button; it says Copied or Failed where there is room, and where a theme puts it over the code it keeps its resting width and shows a check or a cross instead, so it never covers a line. Tables fit their column: each body cell carries its column's header in `data-label`, so a table of three or more columns becomes one card per row when the table is 560 px wide or less (a container query, so a tablet beside the sidebar gets cards too), and a long code token in a cell gets a `<wbr>` at its slashes, underscores, commas, colons and dots before a letter (a digest, every 16 characters) so it wraps at a seam; the first column of a wider table keeps its names whole. A table that still cannot fit, on the narrowest phones, scrolls inside a keyboard-focusable region.
 
 Squire owns the kit, and a repo takes a new version from a Squire checkout with `php bin/docs-site.php --sync-to=<repo>`, which copies the kit and the tool itself. The repo then builds with `php bin/docs-site.php` (or `composer docs`) and commits `site/docs/`, and runs `--check` (or `composer docs:check`) in CI to fail when a page is stale or a finding is present. A squire keeps the map current, so the knight never asks for directions twice.
 
@@ -2869,6 +2871,12 @@ Add a `theme` key to `docs/docs.json` with two paths, `css` and `header`. Both p
 
 The builder copies your CSS file to `site/docs/theme/`. Dark mode, fonts and colors live in that theme CSS, and the kit's `docs.css` is never edited.
 
+### Code blocks and the Copy button [#](https://squire.apps.wayne.edu/docs/guides/theming.html#code-blocks-and-the-copy-button)
+
+With `docs.js` every code block sits in a `.docs-copy` wrapper and opens with a strip: the pre gets `--dk-copy-band` (2.75rem) of top padding, and Copy rides in that strip, `--dk-copy-size` (30px) tall, so a long line scrolls under the strip and never under the button. Change the two properties to resize the strip, or style `.docs-copy::before` to put a label in its empty left end (a language name, say).
+
+If your theme lays the button out another way, own the whole layout. A gutter beside the code is the other shape that works: `.docs-copy > pre { margin-inline-end: 5.5rem }` with the button in the gutter. A right padding on the pre is not enough on its own: in a block that scrolls sideways the padding sits after the longest line, not at the visible edge, so the button covers code once the line is long. Setting the pre's `padding` in your theme replaces the kit's strip.
+
 ### Placeholders and links [#](https://squire.apps.wayne.edu/docs/guides/theming.html#placeholders-and-links)
 
 The header file takes exactly two placeholders, `{{project}}` and `{{version}}`. Any other placeholder fails the build with exit 2. Write header links relative to `site/`, not relative to `docs/`.
@@ -2880,6 +2888,7 @@ The front page can carry the same version. Put `data-docs-version` on the elemen
 - [ ] `docs/docs.json` has a `theme` key with `css` and `header`.
 - [ ] Both paths are relative to the folder that holds `docs.json`.
 - [ ] Your CSS carries dark mode, fonts and colors, and the kit's `docs.css` stays untouched.
+- [ ] Code blocks keep the kit's strip or use a gutter, never a right padding alone, so Copy never covers a long line.
 - [ ] The header uses only `{{project}}` and `{{version}}`.
 - [ ] Header links are relative to `site/`.
 - [ ] The front page's version chip carries `data-docs-version`, so it matches the docs.

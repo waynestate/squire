@@ -27,6 +27,12 @@ Add a `theme` key to `docs/docs.json` with two paths, `css` and `header`. Both p
 
 The builder copies your CSS file to `site/docs/theme/`. Dark mode, fonts and colors live in that theme CSS, and the kit's `docs.css` is never edited.
 
+## Code blocks and the Copy button
+
+With `docs.js` every code block sits in a `.docs-copy` wrapper and opens with a strip: the pre gets `--dk-copy-band` (2.75rem) of top padding, and Copy rides in that strip, `--dk-copy-size` (30px) tall, so a long line scrolls under the strip and never under the button. Change the two properties to resize the strip, or style `.docs-copy::before` to put a label in its empty left end (a language name, say).
+
+If your theme lays the button out another way, own the whole layout. A gutter beside the code is the other shape that works: `.docs-copy > pre { margin-inline-end: 5.5rem }` with the button in the gutter. A right padding on the pre is not enough on its own: in a block that scrolls sideways the padding sits after the longest line, not at the visible edge, so the button covers code once the line is long. Setting the pre's `padding` in your theme replaces the kit's strip.
+
 ## Placeholders and links
 
 The header file takes exactly two placeholders, `{{project}}` and `{{version}}`. Any other placeholder fails the build with exit 2. Write header links relative to `site/`, not relative to `docs/`.
@@ -38,6 +44,7 @@ The front page can carry the same version. Put `data-docs-version` on the elemen
 - [ ] `docs/docs.json` has a `theme` key with `css` and `header`.
 - [ ] Both paths are relative to the folder that holds `docs.json`.
 - [ ] Your CSS carries dark mode, fonts and colors, and the kit's `docs.css` stays untouched.
+- [ ] Code blocks keep the kit's strip or use a gutter, never a right padding alone, so Copy never covers a long line.
 - [ ] The header uses only `{{project}}` and `{{version}}`.
 - [ ] Header links are relative to `site/`.
 - [ ] The front page's version chip carries `data-docs-version`, so it matches the docs.
