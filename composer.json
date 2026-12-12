@@ -56,7 +56,9 @@
             "@docs:check",
             "phpstan analyse --memory-limit=1G",
             "@composer audit"
-        ]
+        ],
+        "stack-parts": "@php ../advisor/bin/advisor stack-parts --write=README.md",
+        "stack-parts:check": "@php ../advisor/bin/advisor stack-parts --check=README.md"
     },
     "scripts-descriptions": {
         "ci": "Run every CI check: manifest, tests, style, static analysis, audit",
@@ -65,7 +67,9 @@
         "docs:check": "Fail if the committed docs site is stale or a finding is present",
         "site:agent-ready": "Regenerate the agent-ready files (llms.txt, llms-full.txt, robots.txt, sitemap.xml and the Markdown twins) from the site",
         "site:agent-ready-check": "Fail if the committed agent-ready files are stale or a finding is present",
-        "js": "Run the docs kit JavaScript tests (needs Node)"
+        "js": "Run the docs kit JavaScript tests (needs Node)",
+        "stack-parts": "Rewrite the parts table in README.md from ADVISOR's parts list. Needs ADVISOR cloned beside this repo (../advisor).",
+        "stack-parts:check": "Fail when the parts table in README.md no longer matches ADVISOR's parts list. Needs ../advisor; CI's stack-parts job installs it."
     },
     "bin": [
         "bin/squire"
