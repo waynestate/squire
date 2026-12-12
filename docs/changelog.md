@@ -12,6 +12,8 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+- Fixed: in the docs kit the Copy button no longer sits on top of long code lines. A block with docs.js opens with a strip (`--dk-copy-band`, 2.75rem) and Copy rides in it, 30px tall (`--dk-copy-size`, above the 24px AA target size) and centered in the strip, so a line that scrolls sideways passes under the strip and never under the button, at any width and any scroll position. Measured on Squire's 28 pages with the kit alone: Copy covered code in 39 of 52 blocks at 320px, 27 at 768px and 19 at 1280px; now in none. Print drops the button and its strip. A theme that lays out the button itself (a gutter beside the code, its own strip) sets the pre's padding and keeps its layout; other sites get the strip on their next kit sync.
+
 ## 0.13.5 (2026-12-11)
 
 - Changed: CI: the Oracle image publish jobs read neutral variable names, `IMAGE_REGISTRY`, `IMAGE_REGISTRY_USER` and `IMAGE_REGISTRY_TOKEN`, in place of the old registry-named ones (`.gitlab-ci.yml`, `scripts/oracle-image-publish.sh`, the hardening test). Nothing to do in an app.
