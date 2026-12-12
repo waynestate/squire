@@ -27,7 +27,7 @@ Squire is the Citadel kit: build.sh, the release script and the health check, fr
 Front page: [`site/index.html`](https://github.com/waynestate/squire/blob/HEAD/site/index.html), a static page you can serve from anywhere.
 On Citadel it is served by the raw-PHP deploy layer in [`deploy/`](https://github.com/waynestate/squire/blob/HEAD/deploy/): a Squire kit whose front controller serves `site/` behind HELMET's security headers. For local development, keep serving `site/` directly.
 
-Status: 0.13.5, tagged and on Packagist.
+Status: 0.13.6, tagged and on Packagist.
 
 ### Where the code lives
 
@@ -1078,9 +1078,11 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+### 0.13.6 (2026-12-12) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-6-2026-12-12)
+
 - Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
 - Fixed: in the docs kit the Copy button no longer sits on top of long code lines. A block with docs.js opens with a strip (`--dk-copy-band`, 2.75rem) and Copy rides in it, 30px tall (`--dk-copy-size`, above the 24px AA target size) and centered in the strip, so a line that scrolls sideways passes under the strip and never under the button, at any width and any scroll position. Measured on Squire's 28 pages with the kit alone: Copy covered code in 39 of 52 blocks at 320px, 27 at 768px and 19 at 1280px; now in none. Print drops the button and its strip. A theme that lays out the button itself (a gutter beside the code, its own strip) sets the pre's padding and keeps its layout; other sites get the strip on their next kit sync.
-- Docs pages link the kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.
+- Changed: docs pages link the kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.
 - Docs: the docs kit's `--sync-to` now updates the builder where the repo already keeps it (`bin/docs-site.php`, or a single copy one level down such as Parity's `site-build/bin/docs-site.php`) instead of always writing `bin/docs-site.php`, and `--sync-bin=<path>` names the builder's path relative to the repo.
 
 ### 0.13.5 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-5-2026-12-11)
@@ -3517,6 +3519,10 @@ The same two checks verify every upgrade on this page, from the app root:
 vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
+
+### 0.13.6 (2026-12-12) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-6-2026-12-12)
+
+Nothing to do in an app. A site that carries Squire's docs kit takes three changes with `php bin/docs-site.php --sync-to=<repo>` from a Squire checkout, then rebuilds its pages: code blocks open with a strip so Copy never covers a long line, the kit's css and js links carry a content token so a deploy is seen at once, and `--sync-to` updates the builder where the repo already keeps it (use `--sync-bin=<path>` to name it). **How to verify:** run `composer docs:check` in the synced repo and open a page with a long code line at 320 px; Copy sits in the strip above the code.
 
 ### 0.13.5 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-5-2026-12-11)
 

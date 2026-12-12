@@ -17,6 +17,10 @@ vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](reference/commands.md).
 
+## 0.13.6 (2026-12-12)
+
+Nothing to do in an app. A site that carries Squire's docs kit takes three changes with `php bin/docs-site.php --sync-to=<repo>` from a Squire checkout, then rebuilds its pages: code blocks open with a strip so Copy never covers a long line, the kit's css and js links carry a content token so a deploy is seen at once, and `--sync-to` updates the builder where the repo already keeps it (use `--sync-bin=<path>` to name it). **How to verify:** run `composer docs:check` in the synced repo and open a page with a long code line at 320 px; Copy sits in the strip above the code.
+
 ## 0.13.5 (2026-12-11)
 
 Nothing to do in an app. This release changes Squire's own CI only: the Oracle image publish jobs read `IMAGE_REGISTRY`, `IMAGE_REGISTRY_USER` and `IMAGE_REGISTRY_TOKEN`.
