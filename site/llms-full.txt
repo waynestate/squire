@@ -754,6 +754,31 @@ MIT, copyright Wayne State University. A squire carries the armor; the knight st
 
 Found a security problem? See [SECURITY.md](https://github.com/waynestate/squire/blob/HEAD/SECURITY.md); please do not open a public issue.
 
+### Where it sits in WELD
+
+Squire is one part of WELD, the Wayne State application stack: the deploy kit. The party it rides with:
+
+| Part | What it is |
+|---|---|
+| **WayneUI** | interface (project 0) |
+| **CREED** | version policy and written standards |
+| **PROCTOR** | checks an app |
+| **SESAME** | sign-in inside the app |
+| **HELMET** | runtime baseline |
+| **Sourdough** | starter |
+| **Preflight** | CI components |
+| **Pinstripe** | coding standard |
+| **Booster** | upgrades |
+| **Rollcall** | fleet census |
+| **Drawbridge** | sign-in gateway |
+| **Squire** | deploy kit |
+| **Parity** | Citadel on your computer |
+| **PEREGRINE** | Markdown to accessible PDF |
+| **ADVISOR** | MCP server |
+| **WELD** | the Laravel starter app |
+
+The table is generated from ADVISOR's parts list: with ADVISOR cloned beside this repo, `composer stack-parts` rewrites it, and the `stack-parts` CI job fails when it drifts.
+
 ---
 
 Source: https://squire.apps.wayne.edu/
@@ -1051,6 +1076,8 @@ Source: https://squire.apps.wayne.edu/docs/changelog.html
 All notable changes to Squire are recorded here. The format follows Keep a Changelog; the project follows Semantic Versioning once 1.0 is out.
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
+
+- Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
 
 ### 0.13.5 (2026-12-11) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-5-2026-12-11)
 
