@@ -8,10 +8,10 @@
 <meta name="description" content="All notable changes to this project.">
 <meta name="docs-version" content="0.13.5">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css">
-<link rel="stylesheet" href="../docs/theme/squire.css">
+<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
+<link rel="stylesheet" href="../docs/theme/squire.css?v=dec5b0a3d6">
 <link rel="alternate" type="text/markdown" href="changelog.md">
-<script src="../assets/docs.js" defer></script>
+<script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
 <body>
 <a class="wsu-skip-link" href="#main">Skip to content</a>
@@ -46,6 +46,7 @@ Versioning once 1.0 is out.</p>
 <ul>
 <li>Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between <code>stack-parts</code> markers, so it matches every other README in the stack. <code>composer stack-parts</code> rewrites it (with ADVISOR cloned beside this repo), and the new <code>stack-parts</code> CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.</li>
 <li>Fixed: in the docs kit the Copy button no longer sits on top of long code lines. A block with docs.js opens with a strip (<code>--dk-copy-band</code>, 2.75rem) and Copy rides in it, 30px tall (<code>--dk-copy-size</code>, above the 24px AA target size) and centered in the strip, so a line that scrolls sideways passes under the strip and never under the button, at any width and any scroll position. Measured on Squire's 28 pages with the kit alone: Copy covered code in 39 of 52 blocks at 320px, 27 at 768px and 19 at 1280px; now in none. Print drops the button and its strip. A theme that lays out the button itself (a gutter beside the code, its own strip) sets the pre's padding and keeps its layout; other sites get the strip on their next kit sync.</li>
+<li>Docs pages link the kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.</li>
 </ul>
 <h2 id="0-13-5-2026-12-11">0.13.5 <span class="docs-heading-tail"><span>(2026-12-11)</span><a class="docs-heading-link" aria-label="Link to this section" href="#0-13-5-2026-12-11">#</a></span></h2>
 <ul>

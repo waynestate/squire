@@ -962,6 +962,9 @@ final class DocsSite
     /** @var string|null the theme header element, guards passed, when docs.json sets one */
     private ?string $themeHeader = null;
 
+    /** @var array<string, string> the head's cache tokens, by site-relative asset path: first 10 hex of the sha256 of its bytes */
+    private array $assetTokens = [];
+
     private bool $writeBlocks = false;
 
     private bool $requireTag = false;
@@ -1024,6 +1027,7 @@ final class DocsSite
         $this->staleBlocks = [];
         $this->images = [];
         $this->stamped = [];
+        $this->assetTokens = [];
         $sources = $this->sources();
         $order = $this->flattenNav();
         $this->order = $order;
@@ -1044,6 +1048,7 @@ final class DocsSite
         $project = $this->projectTitle();
         $this->checkWayneUi();
         $this->checkKit();
+        $this->gatherAssetTokens();
 
         $files = [];
         foreach ($sources as $path => $file) {
@@ -1815,6 +1820,26 @@ final class DocsSite
             if (hash('sha256', $this->normalise((string) file_get_contents($path))) !== $hash) {
                 $this->findings[] = "site/{$relative} differs from Squire's kit. Never edit it here; change the kit in Squire and sync.";
             }
+        }
+    }
+
+    /**
+     * The cache tokens for the head links: the first 10 hex characters of the sha256 of each asset's bytes, so a
+     * changed file gets a new ?v= URL and an unchanged one keeps its URL. Kit files are read from the site copy,
+     * CRLF normalised like checkKit; the theme stylesheet from its source under docs/.
+     */
+    private function gatherAssetTokens(): void
+    {
+        foreach (array_keys(DocsKit::FILES) as $relative) {
+            $path = $this->root.'/site/'.$relative;
+            if (! is_file($path)) {
+                continue;
+            }
+            $this->assetTokens[$relative] = substr(hash('sha256', $this->normalise((string) file_get_contents($path))), 0, 10);
+        }
+        if ($this->themeCss !== null) {
+            $key = 'docs/theme/'.basename($this->themeCss);
+            $this->assetTokens[$key] = substr(hash('sha256', $this->normalise((string) file_get_contents($this->docs.'/'.$this->themeCss))), 0, 10);
         }
     }
 
@@ -3491,9 +3516,10 @@ final class DocsSite
             $footerRight = '  <span>'.implode(' ', $parts)."</span>\n";
         }
         // The theme stylesheet links after docs.css, so its rules win; with no theme the head is unchanged.
+        $token = fn (string $relative): string => isset($this->assetTokens[$relative]) ? '?v='.$this->assetTokens[$relative] : '';
         $themeCssLink = $this->themeCss === null
             ? ''
-            : "<link rel=\"stylesheet\" href=\"{$up}docs/theme/".basename($this->themeCss)."\">\n";
+            : "<link rel=\"stylesheet\" href=\"{$up}docs/theme/".basename($this->themeCss).$token('docs/theme/'.basename($this->themeCss))."\">\n";
         if ($this->themeHeader === null) {
             $header = "<header class=\"docs-header\">\n"
                 ."  <a class=\"docs-header__brand\" href=\"{$up}docs/index.html\">{$e($project)}</a>\n"
@@ -3513,10 +3539,10 @@ final class DocsSite
             ."<meta name=\"description\" content=\"{$e($description)}\">\n"
             ."<meta name=\"docs-version\" content=\"{$e($stamp)}\">\n"
             ."<link rel=\"stylesheet\" href=\"{$up}assets/wayne-ui/wayne-ui.css\">\n"
-            ."<link rel=\"stylesheet\" href=\"{$up}assets/docs.css\">\n"
+            ."<link rel=\"stylesheet\" href=\"{$up}assets/docs.css".$token('assets/docs.css')."\">\n"
             .$themeCssLink
             ."<link rel=\"alternate\" type=\"text/markdown\" href=\"{$twin}\">\n"
-            ."<script src=\"{$up}assets/docs.js\" defer></script>\n"
+            ."<script src=\"{$up}assets/docs.js".$token('assets/docs.js')."\" defer></script>\n"
             ."</head>\n"
             ."<body>\n"
             ."<a class=\"wsu-skip-link\" href=\"#main\">Skip to content</a>\n"

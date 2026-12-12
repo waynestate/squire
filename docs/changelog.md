@@ -14,6 +14,7 @@ Versioning once 1.0 is out.
 
 - Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.
 - Fixed: in the docs kit the Copy button no longer sits on top of long code lines. A block with docs.js opens with a strip (`--dk-copy-band`, 2.75rem) and Copy rides in it, 30px tall (`--dk-copy-size`, above the 24px AA target size) and centered in the strip, so a line that scrolls sideways passes under the strip and never under the button, at any width and any scroll position. Measured on Squire's 28 pages with the kit alone: Copy covered code in 39 of 52 blocks at 320px, 27 at 768px and 19 at 1280px; now in none. Print drops the button and its strip. A theme that lays out the button itself (a gutter beside the code, its own strip) sets the pre's padding and keeps its layout; other sites get the strip on their next kit sync.
+- Docs pages link the kit's css and js with a content token, so a deploy is seen at once instead of after the cache expires.
 
 ## 0.13.5 (2026-12-11)
 

@@ -134,8 +134,11 @@ final class DocsThemeTest extends SquireTestCase
 
         $root = (string) file_get_contents($dir . '/site/docs/index.html');
         $nested = (string) file_get_contents($dir . '/site/docs/guides/start.html');
-        self::assertStringContainsString('<link rel="stylesheet" href="../assets/docs.css">' . "\n" . '<link rel="stylesheet" href="../docs/theme/theme.css">', $root);
-        self::assertStringContainsString('<link rel="stylesheet" href="../../assets/docs.css">' . "\n" . '<link rel="stylesheet" href="../../docs/theme/theme.css">', $nested);
+        // The tokens come from the bytes the builder writes, never the built site: the synced kit copy and the theme under docs/.
+        $kitToken = substr(hash_file('sha256', $dir . '/site/assets/docs.css'), 0, 10);
+        $themeToken = substr(hash_file('sha256', $dir . '/docs/theme.css'), 0, 10);
+        self::assertStringContainsString('<link rel="stylesheet" href="../assets/docs.css?v=' . $kitToken . '">' . "\n" . '<link rel="stylesheet" href="../docs/theme/theme.css?v=' . $themeToken . '">', $root);
+        self::assertStringContainsString('<link rel="stylesheet" href="../../assets/docs.css?v=' . $kitToken . '">' . "\n" . '<link rel="stylesheet" href="../../docs/theme/theme.css?v=' . $themeToken . '">', $nested);
         // The generic header stays when only the css is themed.
         self::assertStringContainsString('<header class="docs-header">', $root);
     }
@@ -150,7 +153,8 @@ final class DocsThemeTest extends SquireTestCase
         self::assertSame(0, $result['code'], $result['stderr']);
         self::assertSame($css, (string) file_get_contents($dir . '/site/docs/theme/site.css'));
         $root = (string) file_get_contents($dir . '/site/docs/index.html');
-        self::assertStringContainsString('<link rel="stylesheet" href="../docs/theme/site.css">', $root);
+        $themeToken = substr(hash_file('sha256', $dir . '/docs/theme/site.css'), 0, 10);
+        self::assertStringContainsString('<link rel="stylesheet" href="../docs/theme/site.css?v=' . $themeToken . '">', $root);
     }
 
     public function testCheckFailsWhenTheThemeCssDriftsOrIsMissing(): void
