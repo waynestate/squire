@@ -88,11 +88,11 @@ final class DocsTabsTest extends SquireTestCase
         $page = $this->builtPage($dir, 'guides/tabs');
         self::assertStringContainsString('<div class="docs-tabs" data-tabs="composer|sail">', $page);
         self::assertStringContainsString(
-            "<div class=\"docs-tabs__panel\" data-tab-label=\"composer\"><p class=\"docs-tabs__label\">composer</p><pre tabindex=\"0\"><code class=\"language-bash\">composer install\n</code></pre></div>",
+            "<div class=\"docs-tabs__panel\" data-tab-label=\"composer\"><p class=\"docs-tabs__label\">composer</p><pre tabindex=\"0\"><code class=\"language-bash\"><span class=\"hl-function\">composer</span> install\n</code></pre></div>",
             $page,
         );
         self::assertStringContainsString(
-            "<div class=\"docs-tabs__panel\" data-tab-label=\"sail\"><p class=\"docs-tabs__label\">sail</p><pre tabindex=\"0\"><code class=\"language-bash\">./vendor/bin/sail up\n</code></pre></div>",
+            "<div class=\"docs-tabs__panel\" data-tab-label=\"sail\"><p class=\"docs-tabs__label\">sail</p><pre tabindex=\"0\"><code class=\"language-bash\"><span class=\"hl-function\">./vendor/bin/sail</span> up\n</code></pre></div>",
             $page,
         );
         // One set holds both panels: between the set opening and the second panel only the first panel appears.
@@ -133,7 +133,7 @@ final class DocsTabsTest extends SquireTestCase
         $this->guidePage($dir, 'guides/tabs', 'Tabs', "# Tabs\n\nA lone tab fence is a plain block.\n\n```bash tab=\"composer\"\ncomposer install\n```\n\nAfter the block.\n");
         $page = $this->builtPage($dir, 'guides/tabs');
         self::assertStringNotContainsString('docs-tabs', $page);
-        self::assertStringContainsString("<pre tabindex=\"0\"><code class=\"language-bash\">composer install\n</code></pre>", $page);
+        self::assertStringContainsString("<pre tabindex=\"0\"><code class=\"language-bash\"><span class=\"hl-function\">composer</span> install\n</code></pre>", $page);
         self::assertStringNotContainsString('tab=', $page);
     }
 
@@ -151,14 +151,15 @@ final class DocsTabsTest extends SquireTestCase
     public function testCodeIsEscapedAndLanguageClassKept(): void
     {
         $dir = $this->repo();
-        $this->guidePage($dir, 'guides/tabs', 'Tabs', "# Tabs\n\n```html tab=\"markup\"\n<b>&\"q\"</b>\n```\n\n```html tab=\"plain\"\n<p>i</p>\n```\n");
+        $this->guidePage($dir, 'guides/tabs', 'Tabs', "# Tabs\n\n```text tab=\"markup\"\n<b>&\"q\"</b>\n```\n\n```text tab=\"plain\"\n<p>i</p>\n```\n");
         $page = $this->builtPage($dir, 'guides/tabs');
-        // Escaped exactly like a plain fenced block, and the language class survives the tab="..." word.
-        self::assertStringContainsString('<code class="language-html">', $page);
+        // Escaped exactly like a plain fenced block, and the language class survives the tab="..." word. A language the
+        // highlighter does not know (text) stays plain text; DocsHighlightTest covers escaping inside token spans.
+        self::assertStringContainsString('<code class="language-text">', $page);
         self::assertStringContainsString('&lt;b&gt;&amp;&quot;q&quot;&lt;/b&gt;', $page);
         self::assertStringContainsString('&lt;p&gt;i&lt;/p&gt;', $page);
         self::assertStringNotContainsString('<b>&"q"</b>', $page);
-        self::assertSame(2, substr_count($page, '<code class="language-html">'));
+        self::assertSame(2, substr_count($page, '<code class="language-text">'));
     }
 
     public function testTabLabelsMayContainSpaces(): void
@@ -169,11 +170,11 @@ final class DocsTabsTest extends SquireTestCase
         // One set keyed by the lowercased labels, and both tab buttons read their full labels.
         self::assertStringContainsString('<div class="docs-tabs" data-tabs="linux / macos|windows">', $page);
         self::assertStringContainsString(
-            "<div class=\"docs-tabs__panel\" data-tab-label=\"Linux / macOS\"><p class=\"docs-tabs__label\">Linux / macOS</p><pre tabindex=\"0\"><code class=\"language-bash\">echo hello\n</code></pre></div>",
+            "<div class=\"docs-tabs__panel\" data-tab-label=\"Linux / macOS\"><p class=\"docs-tabs__label\">Linux / macOS</p><pre tabindex=\"0\"><code class=\"language-bash\"><span class=\"hl-function\">echo</span> hello\n</code></pre></div>",
             $page,
         );
         self::assertStringContainsString(
-            "<div class=\"docs-tabs__panel\" data-tab-label=\"Windows\"><p class=\"docs-tabs__label\">Windows</p><pre tabindex=\"0\"><code class=\"language-powershell\">Write-Output hello\n</code></pre></div>",
+            "<div class=\"docs-tabs__panel\" data-tab-label=\"Windows\"><p class=\"docs-tabs__label\">Windows</p><pre tabindex=\"0\"><code class=\"language-powershell\"><span class=\"hl-function\">Write-Output</span> hello\n</code></pre></div>",
             $page,
         );
         // The ids the builder derives from these labels stay valid: the slug of a spaced label has no space,
