@@ -22,6 +22,7 @@ use League\CommonMark\Renderer\HtmlRenderer;
 use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Util\Xml;
+use Phiki\Phiki;
 
 /*
  * docs-site.php: turns every Markdown file under docs/ into a committed, accessible, WayneUI-styled docs
@@ -235,11 +236,11 @@ final class DocsHighlight
      */
     public static function html(string $code, string $grammar): string
     {
-        if (! class_exists(\Phiki\Phiki::class)) {
+        if (! class_exists(Phiki::class)) {
             throw new DocsSiteError('phiki/phiki is not installed; the docs builder highlights code with it. Run: composer require --dev phiki/phiki');
         }
-        self::$phiki ??= new \Phiki\Phiki;
-        /** @var \Phiki\Phiki $phiki */
+        self::$phiki ??= new Phiki;
+        /** @var Phiki $phiki */
         $phiki = self::$phiki;
         try {
             $lines = $phiki->codeToTokens($code, $grammar);
