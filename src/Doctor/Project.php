@@ -102,9 +102,9 @@ final class Project
         // Walked by hand with scandir: PHP's recursive directory iterator lists only some files on Docker Desktop
         // mounts, so it must not drive what the doctor sees. Reaching the limit stops the walk, like the old break did.
         $found = [];
-        $scan = function (string $path, string $prefix) use (&$scan, $extensions, $limit, $directory, &$found): void {
+        $scan = function (string $path, string $prefix) use (&$scan, $extensions, $limit, $directory, &$found): bool {
             if (count($found) >= $limit) {
-                return;
+                return true;
             }
             $entries = scandir($path);
             if ($entries === false) {
@@ -117,9 +117,8 @@ final class Project
                 $relative = $prefix === '' ? $entry : $prefix . '/' . $entry;
                 $full = $path . '/' . $entry;
                 if (is_dir($full) && !is_link($full)) {
-                    $scan($full, $relative);
-                    if (count($found) >= $limit) {
-                        return;
+                    if ($scan($full, $relative)) {
+                        return true;
                     }
 
                     continue;
@@ -130,10 +129,12 @@ final class Project
                 if (in_array(strtolower(pathinfo($entry, PATHINFO_EXTENSION)), $extensions, true)) {
                     $found[] = $directory . '/' . $relative;
                     if (count($found) >= $limit) {
-                        return;
+                        return true;
                     }
                 }
             }
+
+            return false;
         };
         $scan($root, '');
         sort($found);
