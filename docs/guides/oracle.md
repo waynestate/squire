@@ -54,7 +54,7 @@ So a Sail app on an Apple silicon Mac writes `image: <registry>/enterprise-apps/
 Both flavors download Oracle's Instant Client Basic Light at build time under Oracle's license and never commit it: the install script pins the exact SHA-256 of each zip. Oracle does not publish a 21.x client for arm64, so the line differs per architecture: linux/amd64 gets 21.7.0.0.0 and linux/arm64 gets 19.32.0.0.0.
 
 <!-- docs-test: skip needs a real project -->
-```
+```sh
 scripts/oracle-image-build.sh --flavour sail --php 8.4        # or: --flavour parity
 scripts/oracle-image-test.sh --flavour all --platform linux/amd64
 ```

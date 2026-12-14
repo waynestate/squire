@@ -5,6 +5,10 @@ Versioning once 1.0 is out.
 
 ## [Unreleased]
 
+- Added: syntax highlighting in the docs builder. A fenced block tagged with a known language (php, sh and bash, powershell, json, yaml, js and ts, vue, blade, sql, html, css, ini and dotenv, dockerfile, diff and more) is tokenized at build time with `phiki/phiki` (TextMate grammars) and committed with `hl-*` token spans; untagged blocks and other languages render exactly as before. No inline styles and no JavaScript. Every repo that runs the builder adds `phiki/phiki` to require-dev beside `league/commonmark`.
+- Added: the docs kit colors the tokens from WayneUI's hues as `light-dark()` pairs in `--dk-hl-*` aliases, picked by the code block's `color-scheme`; every pair clears 4.5:1 on the stack's code grounds, comments are italic and a diff line keeps its + or -. A theme with a dark code slab under a light page sets `color-scheme: dark` on its pre (Squire's does). Print takes the light set.
+- Docs: the obvious untagged code blocks (shell commands) are tagged, so they highlight; sample output and command synopses stay untagged.
+
 ## 0.13.6 (2026-12-12)
 
 - Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between `stack-parts` markers, so it matches every other README in the stack. `composer stack-parts` rewrites it (with ADVISOR cloned beside this repo), and the new `stack-parts` CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.

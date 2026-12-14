@@ -33,6 +33,21 @@ With `docs.js` every code block sits in a `.docs-copy` wrapper and opens with a 
 
 If your theme lays the button out another way, own the whole layout. A gutter beside the code is the other shape that works: `.docs-copy > pre { margin-inline-end: 5.5rem }` with the button in the gutter. A right padding on the pre is not enough on its own: in a block that scrolls sideways the padding sits after the longest line, not at the visible edge, so the button covers code once the line is long. Setting the pre's `padding` in your theme replaces the kit's strip.
 
+## Syntax colors
+
+The kit colors highlighted code (see [The docs builder](docs-builder.md#syntax-highlighting)) from WayneUI's own hues: green keywords and gold strings on a light code ground, gold keywords and green strings on a dark one, with info blue for functions and types, rose for numbers and flags, and a muted grey (sage on a dark slab) in italics for comments. Each color is a `light-dark()` pair held in a `--dk-hl-*` alias (`comment`, `keyword`, `string`, `constant`, `function`, `inserted`, `deleted`), and the code block's `color-scheme` picks the half. Every pair clears 4.5:1 on the stack's code grounds.
+
+The page theme sets the scheme, so a theme whose code sits on a dark slab under a light page says so once:
+
+```css
+.docs-article pre {
+  color-scheme: dark; /* the slab is dark in either theme, so its syntax colors are the dark set */
+  background: var(--my-slab);
+}
+```
+
+Without that line a dark slab gets the light set and the colors fail contrast. Printing always takes the light set. To retune a hue, set its `--dk-hl-*` alias in your theme, still as a `light-dark()` pair; to color a class the kit leaves in the block's ink (`hl-variable`), add a rule for it.
+
 ## Placeholders and links
 
 The header file takes exactly two placeholders, `{{project}}` and `{{version}}`. Any other placeholder fails the build with exit 2. Write header links relative to `site/`, not relative to `docs/`.

@@ -36,7 +36,7 @@ vendor/bin/squire update [--path=.] [--target=raw|laravel|static] [--only=releas
 Sourdough carries a generated copy of Squire's deploy templates instead of writing its own. The copy began when its apps could not `composer require` Squire from an internal repository (no internal URLs may be committed). Squire is on Packagist now, and Sourdough requires it as a dev dependency and regenerates its copy from the package. Squire owns the templates; the copy is checked in and verified, never hand-edited.
 
 <!-- docs-test: skip needs a real project -->
-```
+```sh
 php bin/export-templates.php --to=templates/squire            # write the copy
 php bin/export-templates.php --to=templates/squire --check    # verify it; exit 1 on drift
 ```

@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
 <link rel="apple-touch-icon" href="brand/squire-avatar-256.png">
 <!--
-  WayneUI 2.0.8, copied from its documented static path
+  WayneUI 2.1.0, copied from its documented static path
   (wayne-ui/apps/site/public/v2) so this page works offline, with no CDN.
   Tokens, Lato, container, buttons, skip link and sr-only come from it;
   squire.css then re-dresses it in canvas and leather. Arvo (OFL) is
@@ -404,7 +404,7 @@ parity up</code></pre>
         <div><dt><code>1</code></dt><dd>findings: drift for <code>init --check</code>, a failed rule for <code>doctor</code></dd></div>
         <div><dt><code>2</code></dt><dd>the tool itself could not run</dd></div>
       </dl>
-      <p>Squire's own repository rides along: <code>php bin/docs-site.php</code> turns <code>docs/</code> into the committed pages under <code>site/docs/</code>, renders GitHub alert callouts (<code>[!NOTE]</code>, <code>[!TIP]</code>, <code>[!WARNING]</code> and <code>[!DANGER]</code>) as labeled asides, groups consecutive <code>tab="..."</code> code fences into labeled code tabs that read without JavaScript, generates a changelog page from <code>CHANGELOG.md</code> when the nav lists one, and lets a site theme its docs with a header partial and a stylesheet through a <code>theme</code> key in <code>docs/docs.json</code>. The kit's <code>docs.css</code> styles the pages in light and dark themes (an explicit reader choice first, then the system setting), with every text pair at WCAG AA contrast in both.</p>
+      <p>Squire's own repository rides along: <code>php bin/docs-site.php</code> turns <code>docs/</code> into the committed pages under <code>site/docs/</code>, renders GitHub alert callouts (<code>[!NOTE]</code>, <code>[!TIP]</code>, <code>[!WARNING]</code> and <code>[!DANGER]</code>) as labeled asides, groups consecutive <code>tab="..."</code> code fences into labeled code tabs that read without JavaScript, colors tagged code blocks at build time in WayneUI's hues, generates a changelog page from <code>CHANGELOG.md</code> when the nav lists one, and lets a site theme its docs with a header partial and a stylesheet through a <code>theme</code> key in <code>docs/docs.json</code>. The kit's <code>docs.css</code> styles the pages in light and dark themes (an explicit reader choice first, then the system setting), with every text pair at WCAG AA contrast in both.</p>
     </div>
   </section>
 

@@ -1,6 +1,6 @@
 ---
 title: "The docs builder"
-description: "How bin/docs-site.php turns docs/ into committed HTML under site/docs/, with generated blocks, a changelog page, callouts, task lists, what the check proves, tested examples and JavaScript tests."
+description: "How bin/docs-site.php turns docs/ into committed HTML under site/docs/, with syntax highlighting, generated blocks, a changelog page, callouts, task lists, what the check proves, tested examples and JavaScript tests."
 ---
 
 # The docs builder
@@ -19,6 +19,21 @@ php bin/docs-site.php --sync-to=<repo> [--sync-bin=<path>]   # copy the kit and 
 php bin/docs-site.php                    # build (or: composer docs)
 php bin/docs-site.php --check            # verify in CI (or: composer docs:check)
 ```
+
+## Syntax highlighting
+
+A fenced block tagged with a language the builder knows is highlighted at build time, so the committed page carries its colors and needs no JavaScript. The builder tokenizes the block with [phiki/phiki](https://github.com/phikiphp/phiki) (the TextMate grammars VS Code and Shiki use) and folds each token into one of a dozen classes: `hl-comment`, `hl-keyword`, `hl-string`, `hl-constant`, `hl-function`, `hl-variable`, `hl-type`, `hl-tag`, `hl-attribute`, `hl-property`, and for diffs `hl-inserted`, `hl-deleted` and `hl-meta`. The kit's `docs.css` colors them; there are no inline styles, so a strict CSP is fine.
+
+The languages: `php`, `bash`, `sh`, `shell`, `zsh`, `console`, `powershell`, `pwsh`, `ps1`, `json`, `jsonc`, `yaml`, `yml`, `js`, `javascript`, `mjs`, `ts`, `typescript`, `vue`, `blade`, `twig`, `sql`, `html`, `xml`, `css`, `scss`, `ini`, `dotenv`, `env`, `dockerfile`, `docker`, `diff`, `http`, `apache`, `nginx`, `toml`, `neon`, `markdown` and `md`. Any other language (`text`, `output`, `mermaid`, `cron`) and any untagged block renders exactly as before, as plain text, so tag a block when you want it colored and leave sample output untagged. The token text is the block's text byte for byte: Copy copies the same thing, and the agent-ready Markdown twins are unchanged.
+
+Every repo that runs the builder needs the package next to `league/commonmark`:
+
+<!-- docs-test: skip needs a real project -->
+```bash
+composer require --dev phiki/phiki
+```
+
+A page with no block to highlight builds without it; the first page that has one stops the build with that command.
 
 ## Generated blocks
 
