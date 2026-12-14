@@ -8,8 +8,8 @@
 <meta name="description" content="The Markdown twins, llms.txt, llms-full.txt, robots.txt and sitemap.xml every stack repo carries, how to sync the kit in with --sync-to, and how to keep it out of library package downloads.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="agent-ready-kit.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -45,9 +45,9 @@
 <h2 id="taking-a-new-version-of-the-kit">Taking a new version of the <span class="docs-heading-tail"><span>kit</span><a class="docs-heading-link" aria-label="Link to this section" href="#taking-a-new-version-of-the-kit">#</a></span></h2>
 <p>A site takes a new version from a Squire checkout with <code>php bin/agent-ready.php --sync-to=&lt;repo&gt;</code>, which copies the kit and the tool itself. The site then regenerates its files with <code>php bin/agent-ready.php</code> and commits them, and runs <code>--check</code> in CI to stay honest.</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-bash">php bin/agent-ready.php --sync-to=&lt;repo&gt;   # copy the kit and the tool into the repo
-php bin/agent-ready.php                    # regenerate the files
-php bin/agent-ready.php --check            # verify in CI; fail on drift
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">php</span> bin/agent-ready.php <span class="hl-attribute">--sync-to=</span>&lt;<span class="hl-attribute">repo</span>&gt;   <span class="hl-comment"># copy the kit and the tool into the repo</span>
+<span class="hl-function">php</span> bin/agent-ready.php                    <span class="hl-comment"># regenerate the files</span>
+<span class="hl-function">php</span> bin/agent-ready.php <span class="hl-attribute">--check</span>            <span class="hl-comment"># verify in CI; fail on drift</span>
 </code></pre>
 <h2 id="keeping-the-kit-out-of-library-packages">Keeping the kit out of library <span class="docs-heading-tail"><span>packages</span><a class="docs-heading-link" aria-label="Link to this section" href="#keeping-the-kit-out-of-library-packages">#</a></span></h2>
 <p>A library package that carries the kit should keep it out of Composer downloads: add to its <code>.gitattributes</code></p>

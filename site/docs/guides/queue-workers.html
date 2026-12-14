@@ -8,8 +8,8 @@
 <meta name="description" content="How a Laravel app runs queued jobs on Citadel today: the scheduler-driven short worker, the timeout rule, the deploy restart, and the supervised worker we are asking for.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="queue-workers.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -45,11 +45,11 @@
 <pre tabindex="0"><code class="language-cron">* * * * * cd /path-to-your-project &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1
 </code></pre>
 <p>The schedule then starts a short worker every minute. In <code>routes/console.php</code> (Laravel 11+, where the scheduling docs put the task schedule):</p>
-<pre tabindex="0"><code class="language-php">use Illuminate\Support\Facades\Schedule;
+<pre tabindex="0"><code class="language-php"><span class="hl-keyword">use</span> Illuminate\Support\Facades\<span class="hl-type">Schedule</span>;
 
-Schedule::command('queue:work --stop-when-empty --max-time=50')
-    -&gt;everyMinute()
-    -&gt;withoutOverlapping(10);
+<span class="hl-type">Schedule</span>::<span class="hl-function">command</span>(<span class="hl-string">'queue:work --stop-when-empty --max-time=50'</span>)
+    -&gt;<span class="hl-function">everyMinute</span>()
+    -&gt;<span class="hl-function">withoutOverlapping</span>(<span class="hl-constant">10</span>);
 </code></pre>
 <p>Each piece is documented:</p>
 <ul>

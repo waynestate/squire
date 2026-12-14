@@ -568,8 +568,10 @@ body {
 }
 
 /* What you type: the front page's terminal, warm-dark like oiled leather.
-   Lines keep their shape, so a long one scrolls instead of wrapping. */
+   Lines keep their shape, so a long one scrolls instead of wrapping. The
+   slab is dark in either theme, so its syntax colors are the dark set. */
 .docs-article pre {
+  color-scheme: dark;
   margin: 1.1rem 0 1.5rem;
   padding: 1rem 1.15rem 1.1rem;
   font-size: 0.84rem;

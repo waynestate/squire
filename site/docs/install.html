@@ -8,8 +8,8 @@
 <meta name="description" content="Install Squire as a dev dependency, write your app&#039;s deploy scripts, and verify them with squire doctor.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="install.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -42,9 +42,9 @@
 <h2 id="requirements"><span class="docs-heading-tail"><span>Requirements</span><a class="docs-heading-link" aria-label="Link to this section" href="#requirements">#</a></span></h2>
 <p>PHP <code>^8.3</code>, tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or in CI, not on Citadel; what lands on Citadel is the scripts it wrote.</p>
 <h2 id="install-1"><span class="docs-heading-tail"><span>Install</span><a class="docs-heading-link" aria-label="Link to this section" href="#install-1">#</a></span></h2>
-<pre tabindex="0"><code>composer require waynestate/squire --dev
-vendor/bin/squire init
-vendor/bin/squire doctor
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">composer</span> require waynestate/squire <span class="hl-attribute">--dev</span>
+<span class="hl-function">vendor/bin/squire</span> init
+<span class="hl-function">vendor/bin/squire</span> doctor
 </code></pre>
 <h2 id="verify"><span class="docs-heading-tail"><span>Verify</span><a class="docs-heading-link" aria-label="Link to this section" href="#verify">#</a></span></h2>
 <p><code>vendor/bin/squire doctor</code> checks the app against the best practices a machine can decide. Exit codes: <code>0</code> pass, <code>1</code> findings (<code>init --check</code>: drift; <code>update</code>: an edited file still differs from the template; <code>doctor</code>: a failed rule), <code>2</code> the tool itself could not run.</p>

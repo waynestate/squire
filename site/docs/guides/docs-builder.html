@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The docs builder | Squire docs</title>
-<meta name="description" content="How bin/docs-site.php turns docs/ into committed HTML under site/docs/, with generated blocks, a changelog page, callouts, task lists, what the check proves, tested examples and JavaScript tests.">
+<meta name="description" content="How bin/docs-site.php turns docs/ into committed HTML under site/docs/, with syntax highlighting, generated blocks, a changelog page, callouts, task lists, what the check proves, tested examples and JavaScript tests.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="docs-builder.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -44,10 +44,18 @@
 <p><code>bin/docs-site.php</code> turns the Markdown under <code>docs/</code> into committed, accessible HTML pages under <code>site/docs/</code>: one page per file, in the order of <code>docs/nav.json</code>, with a sidebar, an &quot;On this page&quot; list, prev and next links, and the version stamped from the top of <code>CHANGELOG.md</code>. The optional <code>source</code> and <code>mirrors</code> keys in <code>docs/nav.json</code> render a Source link in the header and footer, with the mirrors beside it, so the canonical repo home is one config value, never a hard-coded URL. Pages are styled by WayneUI plus the kit's <code>docs.css</code> and <code>docs.js</code> in the site's <code>assets/</code> folder, so every stack repo reads the same way. Each page links the two with a <code>?v=</code> cache token, the first ten hex characters of the file's SHA-256, so a browser sees a changed file at once instead of serving the cached copy until its lifetime expires. The same stamp lands on the front page: any element in a top-level <code>site/*.html</code> page that carries <code>data-docs-version</code> gets it as its text, and <code>--check</code> reports that page stale after a release (see <a href="theming.html">Theming your docs</a>). <code>docs.js</code> adds a copy button to each code block, in a strip across the top of the block, so a long line scrolls sideways under the strip and never under the button; it says Copied or Failed where there is room, and where a theme puts it over the code it keeps its resting width and shows a check or a cross instead, so it never covers a line. Tables fit their column: each body cell carries its column's header in <code>data-label</code>, so a table of three or more columns becomes one card per row when the table is 560 px wide or less (a container query, so a tablet beside the sidebar gets cards too), and a long code token in a cell gets a <code>&lt;wbr&gt;</code> at its slashes, underscores, commas, colons and dots before a letter (a digest, every 16 characters) so it wraps at a seam; the first column of a wider table keeps its names whole. A table that still cannot fit, on the narrowest phones, scrolls inside a keyboard-focusable region.</p>
 <p>Squire owns the kit, and a repo takes a new version from a Squire checkout with <code>php bin/docs-site.php --sync-to=&lt;repo&gt;</code>, which copies the kit and the tool itself. The builder lands where the repo already keeps it: <code>bin/docs-site.php</code>, or a single copy one level down such as Parity's <code>site-build/bin/docs-site.php</code> (the sync prints where it found one), and <code>--sync-bin=&lt;path&gt;</code> names the path relative to the repo instead. The repo then builds with <code>php bin/docs-site.php</code> (or <code>composer docs</code>) and commits <code>site/docs/</code>, and runs <code>--check</code> (or <code>composer docs:check</code>) in CI to fail when a page is stale or a finding is present. A squire keeps the map current, so the knight never asks for directions twice.</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-bash">php bin/docs-site.php --sync-to=&lt;repo&gt; [--sync-bin=&lt;path&gt;]   # copy the kit and the tool into the repo
-php bin/docs-site.php                    # build (or: composer docs)
-php bin/docs-site.php --check            # verify in CI (or: composer docs:check)
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">php</span> bin/docs-site.php <span class="hl-attribute">--sync-to=</span>&lt;<span class="hl-attribute">repo</span>&gt; [--sync-bin=&lt;path&gt;]   <span class="hl-comment"># copy the kit and the tool into the repo</span>
+<span class="hl-function">php</span> bin/docs-site.php                    <span class="hl-comment"># build (or: composer docs)</span>
+<span class="hl-function">php</span> bin/docs-site.php <span class="hl-attribute">--check</span>            <span class="hl-comment"># verify in CI (or: composer docs:check)</span>
 </code></pre>
+<h2 id="syntax-highlighting">Syntax <span class="docs-heading-tail"><span>highlighting</span><a class="docs-heading-link" aria-label="Link to this section" href="#syntax-highlighting">#</a></span></h2>
+<p>A fenced block tagged with a language the builder knows is highlighted at build time, so the committed page carries its colors and needs no JavaScript. The builder tokenizes the block with <a rel="noopener" href="https://github.com/phikiphp/phiki">phiki/phiki</a> (the TextMate grammars VS Code and Shiki use) and folds each token into one of a dozen classes: <code>hl-comment</code>, <code>hl-keyword</code>, <code>hl-string</code>, <code>hl-constant</code>, <code>hl-function</code>, <code>hl-variable</code>, <code>hl-type</code>, <code>hl-tag</code>, <code>hl-attribute</code>, <code>hl-property</code>, and for diffs <code>hl-inserted</code>, <code>hl-deleted</code> and <code>hl-meta</code>. The kit's <code>docs.css</code> colors them; there are no inline styles, so a strict CSP is fine.</p>
+<p>The languages: <code>php</code>, <code>bash</code>, <code>sh</code>, <code>shell</code>, <code>zsh</code>, <code>console</code>, <code>powershell</code>, <code>pwsh</code>, <code>ps1</code>, <code>json</code>, <code>jsonc</code>, <code>yaml</code>, <code>yml</code>, <code>js</code>, <code>javascript</code>, <code>mjs</code>, <code>ts</code>, <code>typescript</code>, <code>vue</code>, <code>blade</code>, <code>twig</code>, <code>sql</code>, <code>html</code>, <code>xml</code>, <code>css</code>, <code>scss</code>, <code>ini</code>, <code>dotenv</code>, <code>env</code>, <code>dockerfile</code>, <code>docker</code>, <code>diff</code>, <code>http</code>, <code>apache</code>, <code>nginx</code>, <code>toml</code>, <code>neon</code>, <code>markdown</code> and <code>md</code>. Any other language (<code>text</code>, <code>output</code>, <code>mermaid</code>, <code>cron</code>) and any untagged block renders exactly as before, as plain text, so tag a block when you want it colored and leave sample output untagged. The token text is the block's text byte for byte: Copy copies the same thing, and the agent-ready Markdown twins are unchanged.</p>
+<p>Every repo that runs the builder needs the package next to <code>league/commonmark</code>:</p>
+<!-- docs-test: skip needs a real project -->
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">composer</span> require <span class="hl-attribute">--dev</span> phiki/phiki
+</code></pre>
+<p>A page with no block to highlight builds without it; the first page that has one stops the build with that command.</p>
 <h2 id="generated-blocks">Generated <span class="docs-heading-tail"><span>blocks</span><a class="docs-heading-link" aria-label="Link to this section" href="#generated-blocks">#</a></span></h2>
 <p>A page may hold a region the builder owns, marked in the Markdown source:</p>
 <pre tabindex="0"><code class="language-text">&lt;!-- generated:commands --&gt;
@@ -58,12 +66,12 @@ php bin/docs-site.php --check            # verify in CI (or: composer docs:check
 <h3 id="the-json-table-type">The json-table <span class="docs-heading-tail"><span>type</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-json-table-type">#</a></span></h3>
 <p>The <code>json-table</code> type runs its <code>run</code> command, takes the list at its <code>path</code> key from the JSON output, and renders a Markdown table: each column is <code>[heading, key]</code> or <code>[heading, key, &quot;code&quot;]</code> for a code span, a missing key gives an empty cell, booleans print <code>yes</code> or <code>no</code>, lists print comma separated, Symfony console style tags are stripped so a help cell reads plain, and pipes in a cell are escaped.</p>
 <pre tabindex="0"><code class="language-json">{
-    &quot;blocks&quot;: {
-        &quot;hops&quot;: {
-            &quot;type&quot;: &quot;json-table&quot;,
-            &quot;run&quot;: &quot;php bin/booster hops --format=json&quot;,
-            &quot;path&quot;: &quot;hops&quot;,
-            &quot;columns&quot;: [[&quot;Hop&quot;, &quot;id&quot;, &quot;code&quot;], [&quot;What it does&quot;, &quot;summary&quot;]]
+    <span class="hl-property">&quot;blocks&quot;</span>: {
+        <span class="hl-property">&quot;hops&quot;</span>: {
+            <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;json-table&quot;</span>,
+            <span class="hl-property">&quot;run&quot;</span>: <span class="hl-string">&quot;php bin/booster hops --format=json&quot;</span>,
+            <span class="hl-property">&quot;path&quot;</span>: <span class="hl-string">&quot;hops&quot;</span>,
+            <span class="hl-property">&quot;columns&quot;</span>: [[<span class="hl-string">&quot;Hop&quot;</span>, <span class="hl-string">&quot;id&quot;</span>, <span class="hl-string">&quot;code&quot;</span>], [<span class="hl-string">&quot;What it does&quot;</span>, <span class="hl-string">&quot;summary&quot;</span>]]
         }
     }
 }
@@ -71,12 +79,12 @@ php bin/docs-site.php --check            # verify in CI (or: composer docs:check
 <h3 id="the-symfony-commands-type">The symfony-commands <span class="docs-heading-tail"><span>type</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-symfony-commands-type">#</a></span></h3>
 <p>The <code>symfony-commands</code> type runs <code>&lt;run&gt; list --format=json</code> and renders the command reference: an overview table of command and description, then per command a heading at <code>level</code> (default 3), its description, one <code>Usage:</code> line per usage string, an Arguments table when it has arguments, and an Options table when it has options. An option prints its shortcut first (<code>-p</code>, <code>--path=VALUE</code>) and gets <code>=VALUE</code> only when it takes a value; its default prints in a code span, or stays empty when it is false. The built-in commands (<code>help</code>, <code>list</code>, <code>completion</code>, <code>_complete</code>) and hidden commands are skipped, and the application-level options (<code>--help</code>, <code>--quiet</code>, <code>--verbose</code>, <code>--version</code>, <code>--ansi</code>, <code>--no-ansi</code>, <code>--no-interaction</code>) are listed once, under &quot;Options every command accepts&quot;.</p>
 <pre tabindex="0"><code class="language-json">{
-    &quot;blocks&quot;: {
-        &quot;commands&quot;: {
-            &quot;type&quot;: &quot;symfony-commands&quot;,
-            &quot;run&quot;: &quot;php bin/console&quot;,
-            &quot;cli&quot;: &quot;bin/console&quot;,
-            &quot;level&quot;: 3
+    <span class="hl-property">&quot;blocks&quot;</span>: {
+        <span class="hl-property">&quot;commands&quot;</span>: {
+            <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;symfony-commands&quot;</span>,
+            <span class="hl-property">&quot;run&quot;</span>: <span class="hl-string">&quot;php bin/console&quot;</span>,
+            <span class="hl-property">&quot;cli&quot;</span>: <span class="hl-string">&quot;bin/console&quot;</span>,
+            <span class="hl-property">&quot;level&quot;</span>: <span class="hl-constant">3</span>
         }
     }
 }
@@ -84,15 +92,15 @@ php bin/docs-site.php --check            # verify in CI (or: composer docs:check
 <h3 id="the-env-type">The env <span class="docs-heading-tail"><span>type</span><a class="docs-heading-link" aria-label="Link to this section" href="#the-env-type">#</a></span></h3>
 <p>The <code>env</code> type walks the <code>scan</code> folders for quoted environment variable names that start with <code>prefix</code>, skips the names in <code>ignore</code> (an exact name, or a trailing <code>*</code> for a prefix), and renders one row per variable, sorted by name: its meaning and default from <code>describe</code> (a <code>[meaning, default]</code> pair) and the first file that reads it. A variable the code reads that <code>describe</code> does not list, and a variable <code>describe</code> lists that no scanned file reads, are findings.</p>
 <pre tabindex="0"><code class="language-json">{
-    &quot;blocks&quot;: {
-        &quot;environment&quot;: {
-            &quot;type&quot;: &quot;env&quot;,
-            &quot;scan&quot;: [&quot;src&quot;, &quot;config&quot;],
-            &quot;prefix&quot;: &quot;APP_&quot;,
-            &quot;ignore&quot;: [&quot;APP_KEY&quot;],
-            &quot;describe&quot;: {
-                &quot;APP_NAME&quot;: [&quot;The app name&quot;, &quot;Demo&quot;],
-                &quot;APP_ENV&quot;: [&quot;The environment&quot;, &quot;production&quot;]
+    <span class="hl-property">&quot;blocks&quot;</span>: {
+        <span class="hl-property">&quot;environment&quot;</span>: {
+            <span class="hl-property">&quot;type&quot;</span>: <span class="hl-string">&quot;env&quot;</span>,
+            <span class="hl-property">&quot;scan&quot;</span>: [<span class="hl-string">&quot;src&quot;</span>, <span class="hl-string">&quot;config&quot;</span>],
+            <span class="hl-property">&quot;prefix&quot;</span>: <span class="hl-string">&quot;APP_&quot;</span>,
+            <span class="hl-property">&quot;ignore&quot;</span>: [<span class="hl-string">&quot;APP_KEY&quot;</span>],
+            <span class="hl-property">&quot;describe&quot;</span>: {
+                <span class="hl-property">&quot;APP_NAME&quot;</span>: [<span class="hl-string">&quot;The app name&quot;</span>, <span class="hl-string">&quot;Demo&quot;</span>],
+                <span class="hl-property">&quot;APP_ENV&quot;</span>: [<span class="hl-string">&quot;The environment&quot;</span>, <span class="hl-string">&quot;production&quot;</span>]
             }
         }
     }
@@ -132,18 +140,18 @@ php bin/docs-site.php --check            # verify in CI (or: composer docs:check
 <h2 id="javascript-tests">JavaScript <span class="docs-heading-tail"><span>tests</span><a class="docs-heading-link" aria-label="Link to this section" href="#javascript-tests">#</a></span></h2>
 <p>The kit's <code>docs.js</code> carries its own tests in <code>tests/js/</code> (node:test with jsdom, pinned exactly in <code>package.json</code> and <code>package-lock.json</code>), and they run the same way locally and in CI. With Node 22 on the PATH:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-bash">npm ci &amp;&amp; npm test
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">npm</span> ci &amp;&amp; <span class="hl-function">npm</span> test
 </code></pre>
 <p>or, with only Docker:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-bash">docker run --rm -v &quot;$PWD:/app&quot; -w /app node:22-alpine sh -c &quot;npm ci &amp;&amp; npm test&quot;
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">docker</span> run <span class="hl-attribute">--rm -v</span> <span class="hl-string">&quot;</span><span class="hl-variable">$PWD</span><span class="hl-string">:/app&quot;</span> <span class="hl-attribute">-w</span> /app node:22-alpine sh <span class="hl-attribute">-c</span> <span class="hl-string">&quot;npm ci &amp;&amp; npm test&quot;</span>
 </code></pre>
 <p>The <code>js-tests</code> job runs the same two commands on GitLab and GitHub. It stays out of <code>composer ci</code> because the PHP image has no Node.</p>
 </article>
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/guides/advisor.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">Use Squire from your coding agent (ADVISOR)</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/reference/commands.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">Commands</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#how-the-build-works">How the build works</a></li><li class="docs-toc__item"><a href="#generated-blocks">Generated blocks</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#the-json-table-type">The json-table type</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#the-symfony-commands-type">The symfony-commands type</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#the-env-type">The env type</a></li><li class="docs-toc__item"><a href="#changelog-page">Changelog page</a></li><li class="docs-toc__item"><a href="#callouts">Callouts</a></li><li class="docs-toc__item"><a href="#task-lists">Task lists</a></li><li class="docs-toc__item"><a href="#what-the-check-proves">What the check proves</a></li><li class="docs-toc__item"><a href="#tested-examples">Tested examples</a></li><li class="docs-toc__item"><a href="#javascript-tests">JavaScript tests</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#how-the-build-works">How the build works</a></li><li class="docs-toc__item"><a href="#syntax-highlighting">Syntax highlighting</a></li><li class="docs-toc__item"><a href="#generated-blocks">Generated blocks</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#the-json-table-type">The json-table type</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#the-symfony-commands-type">The symfony-commands type</a></li><li class="docs-toc__item docs-toc__item--sub"><a href="#the-env-type">The env type</a></li><li class="docs-toc__item"><a href="#changelog-page">Changelog page</a></li><li class="docs-toc__item"><a href="#callouts">Callouts</a></li><li class="docs-toc__item"><a href="#task-lists">Task lists</a></li><li class="docs-toc__item"><a href="#what-the-check-proves">What the check proves</a></li><li class="docs-toc__item"><a href="#tested-examples">Tested examples</a></li><li class="docs-toc__item"><a href="#javascript-tests">JavaScript tests</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Squire <span data-docs-version>0.13.6</span></span>

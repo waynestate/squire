@@ -8,8 +8,8 @@
 <meta name="description" content="How to move an app&#039;s database from MySQL 5.6.51 to 8.4 LTS one series at a time: the checks to run before each hop, a backup you can trust, the driver and Laravel floor, a read-only pre-upgrade script, and a rollback for every hop, since MySQL cannot downgrade in place across series.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="mysql-upgrade-path.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -124,24 +124,24 @@
 </table></div>
 <p>Run it from the root of a Squire checkout with any MySQL client. <code>--force</code> matters: on 8.0 and later the last check's <code>SET</code> fails with &quot;Unknown system variable 'show_old_temporals'&quot; (that variable exists on 5.6 and 5.7 only), and <code>--force</code> lets the client carry on. Nothing is lost: an 8.0 server has no old temporal columns to find.</p>
 <!-- docs-test: skip needs a real server -->
-<pre tabindex="0"><code class="language-sh"># Any mysql client, from the root of a Squire checkout
-mysql --force --table -h &quot;$COPY_HOST&quot; -P &quot;$COPY_PORT&quot; -u &quot;$COPY_USER&quot; -p &lt; scripts/mysql-preupgrade-checks.sql
+<pre tabindex="0"><code class="language-sh"><span class="hl-comment"># Any mysql client, from the root of a Squire checkout</span>
+<span class="hl-function">mysql</span> <span class="hl-attribute">--force --table -h</span> <span class="hl-string">&quot;</span><span class="hl-variable">$COPY_HOST</span><span class="hl-string">&quot;</span> <span class="hl-attribute">-P</span> <span class="hl-string">&quot;</span><span class="hl-variable">$COPY_PORT</span><span class="hl-string">&quot;</span> <span class="hl-attribute">-u</span> <span class="hl-string">&quot;</span><span class="hl-variable">$COPY_USER</span><span class="hl-string">&quot;</span> <span class="hl-attribute">-p</span> &lt; scripts/mysql-preupgrade-checks.sql
 
-# No client installed: use the one in the mysql:8.4 image (Linux, macOS, or PowerShell)
-docker run --rm -it -v &quot;${PWD}/scripts:/checks:ro&quot; mysql:8.4 \
-  sh -c 'mysql --force --table -h &quot;$0&quot; -P &quot;$1&quot; -u &quot;$2&quot; -p &lt; /checks/mysql-preupgrade-checks.sql' \
-  &quot;$COPY_HOST&quot; &quot;$COPY_PORT&quot; &quot;$COPY_USER&quot;
+<span class="hl-comment"># No client installed: use the one in the mysql:8.4 image (Linux, macOS, or PowerShell)</span>
+<span class="hl-function">docker</span> run <span class="hl-attribute">--rm -it -v</span> <span class="hl-string">&quot;</span><span class="hl-variable">${PWD}</span><span class="hl-string">/scripts:/checks:ro&quot;</span> mysql:8.4 <span class="hl-constant">\</span>
+  sh <span class="hl-attribute">-c</span> <span class="hl-string">'mysql --force --table -h &quot;$0&quot; -P &quot;$1&quot; -u &quot;$2&quot; -p &lt; /checks/mysql-preupgrade-checks.sql'</span> <span class="hl-constant">\</span>
+  <span class="hl-string">&quot;</span><span class="hl-variable">$COPY_HOST</span><span class="hl-string">&quot; &quot;</span><span class="hl-variable">$COPY_PORT</span><span class="hl-string">&quot; &quot;</span><span class="hl-variable">$COPY_USER</span><span class="hl-string">&quot;</span>
 </code></pre>
 <p>In PowerShell, put the <code>docker run</code> on one line (or end each line with a backtick instead of <code>\</code>), and set <code>$COPY_HOST</code> and the others as PowerShell variables first. PowerShell has no <code>&lt;</code> redirection, which is why the redirection runs inside the container.</p>
 <p>For this guide the script ran clean against an empty 5.6.51 server and an empty 8.4.13 server, and the 8.4 client ran it against the 5.6 server. On a seeded test schema it listed a <code>latin1</code> table, a foreign key on a non-unique index, a foreign key on part of a composite primary key, an <code>AUTO_INCREMENT DOUBLE</code> column, and a 64-character foreign key name and view column, and it skipped the foreign keys that reference a whole key. The <code>old_temporal_columns</code> check could not be seeded, because 5.6.4 and later only create the new format; the <code>5.5 binary format</code> marker it looks for is not verified on a real old table.</p>
 <h2 id="what-a-backup-means-here">What a backup means <span class="docs-heading-tail"><span>here</span><a class="docs-heading-link" aria-label="Link to this section" href="#what-a-backup-means-here">#</a></span></h2>
 <p>For each hop, the backup is a <strong>logical dump made with the source server's own client version</strong>: dump a 5.6.51 server with the 5.6.51 <code>mysqldump</code>, a 5.7 server with the 5.7 one, and so on. A dump is plain SQL you can read, load into a fresh server, and keep beside the release that was live when you took it. The Docker image of the source version is the easy way to get the matching client:</p>
 <!-- docs-test: skip needs a real server -->
-<pre tabindex="0"><code class="language-sh"># Before hop 1: a 5.6.51 dump of your app's schema, written to the current folder
-docker run --rm -it -v &quot;${PWD}:/backup&quot; mysql:5.6.51 \
-  mysqldump --host=&quot;$SOURCE_HOST&quot; --user=&quot;$SOURCE_USER&quot; --password \
-    --single-transaction --routines --triggers --events \
-    --databases your_app --result-file=/backup/your_app-5.6.51.sql
+<pre tabindex="0"><code class="language-sh"><span class="hl-comment"># Before hop 1: a 5.6.51 dump of your app's schema, written to the current folder</span>
+<span class="hl-function">docker</span> run <span class="hl-attribute">--rm -it -v</span> <span class="hl-string">&quot;</span><span class="hl-variable">${PWD}</span><span class="hl-string">:/backup&quot;</span> mysql:5.6.51 <span class="hl-constant">\</span>
+  mysqldump <span class="hl-attribute">--host=</span><span class="hl-string">&quot;</span><span class="hl-variable">$SOURCE_HOST</span><span class="hl-string">&quot;</span> <span class="hl-attribute">--user=</span><span class="hl-string">&quot;</span><span class="hl-variable">$SOURCE_USER</span><span class="hl-string">&quot;</span> <span class="hl-attribute">--password</span> <span class="hl-constant">\</span>
+    <span class="hl-attribute">--single-transaction --routines --triggers --events</span> <span class="hl-constant">\</span>
+    <span class="hl-attribute">--databases</span> your_app <span class="hl-attribute">--result-file=/backup/your_app-5.6.51.sql</span>
 </code></pre>
 <p>That command ran against a 5.6.51 test server for this guide. <code>--single-transaction</code> gives a consistent snapshot of InnoDB tables without locking them, and <code>--routines</code>, <code>--triggers</code> and <code>--events</code> bring the stored code along; those descriptions come from mysqldump's own help, and whether your schema needs more (users and grants, for one, live in the <code>mysql</code> schema, which this dump leaves out) is not verified here. Name each file after the version that made it, so a rollback never loads the wrong one.</p>
 <p>Then restore it once, on a fresh server of the <strong>same</strong> version, and run your app's tests against it. That is the rehearsal that makes it a backup.</p>

@@ -8,8 +8,8 @@
 <meta name="description" content="How Squire checks an app&#039;s Oracle connection, and the opt-in Oracle-ready Docker images for local work.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="oracle.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -100,8 +100,8 @@
 <p>So a Sail app on an Apple silicon Mac writes <code>image: &lt;registry&gt;/enterprise-apps/images/squire-oracle-sail:8.4-0.10.5@sha256:3d942883ea31c802e2a958542697941c6bff4b36989931e12e2c24289b690a87</code>. Later tags are listed in MAINTAINING.md, What each tag published.</p>
 <p>Both flavors download Oracle's Instant Client Basic Light at build time under Oracle's license and never commit it: the install script pins the exact SHA-256 of each zip. Oracle does not publish a 21.x client for arm64, so the line differs per architecture: linux/amd64 gets 21.7.0.0.0 and linux/arm64 gets 19.32.0.0.0.</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code>scripts/oracle-image-build.sh --flavour sail --php 8.4        # or: --flavour parity
-scripts/oracle-image-test.sh --flavour all --platform linux/amd64
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">scripts/oracle-image-build.sh</span> <span class="hl-attribute">--flavour</span> sail <span class="hl-attribute">--php</span> <span class="hl-constant">8.4</span>        <span class="hl-comment"># or: --flavour parity</span>
+<span class="hl-function">scripts/oracle-image-test.sh</span> <span class="hl-attribute">--flavour</span> all <span class="hl-attribute">--platform</span> linux/amd64
 </code></pre>
 </article>
     </main>

@@ -14,7 +14,7 @@ PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or
 
 ## Install [#](https://squire.apps.wayne.edu/docs/install.html#install-1)
 
-```
+```sh
 composer require waynestate/squire --dev
 vendor/bin/squire init
 vendor/bin/squire doctor

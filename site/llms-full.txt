@@ -250,7 +250,10 @@ URL. Pages are styled by WayneUI plus the kit's `docs.css` and `docs.js` in the 
 across the top of the block so a long line scrolls under the strip and never under the button (it says Copied or Failed,
 and tells screen readers too; where a theme puts it over the code it keeps its resting width and shows a check or a cross
 when the word would not fit, so it never covers the first line) and puts a block that scrolls sideways in the tab order, so a
-keyboard can reach it (a block inside a code tab is measured again when its tab shows). Squire owns the kit, and a repo takes a new version from a
+keyboard can reach it (a block inside a code tab is measured again when its tab shows). A block tagged with a language
+the builder knows (php, sh, powershell, json, yaml, vue, blade, sql and more) is syntax highlighted at build time with
+`phiki/phiki`, so the committed page carries its colors and needs no JavaScript; untagged blocks stay plain. Every repo
+that runs the builder adds `phiki/phiki` to require-dev. Squire owns the kit, and a repo takes a new version from a
 Squire checkout with `php bin/docs-site.php --sync-to=`, which copies the kit and the tool itself. The repo then
 builds with `php bin/docs-site.php` (or `composer docs`) and commits `site/docs/`, and runs `--check` (or
 `composer docs:check`) in CI to fail when a page is stale or a finding is present. A squire keeps the map current, so the
@@ -976,7 +979,7 @@ Squire itself runs on your machine and in CI. Only the scripts it wrote go to Ci
 - **`1`**: findings: drift for `init --check`, a failed rule for `doctor`
 - **`2`**: the tool itself could not run
 
-Squire's own repository rides along: `php bin/docs-site.php` turns `docs/` into the committed pages under `site/docs/`, renders GitHub alert callouts (`[!NOTE]`, `[!TIP]`, `[!WARNING]` and `[!DANGER]`) as labeled asides, groups consecutive `tab="..."` code fences into labeled code tabs that read without JavaScript, generates a changelog page from `CHANGELOG.md` when the nav lists one, and lets a site theme its docs with a header partial and a stylesheet through a `theme` key in `docs/docs.json`. The kit's `docs.css` styles the pages in light and dark themes (an explicit reader choice first, then the system setting), with every text pair at WCAG AA contrast in both.
+Squire's own repository rides along: `php bin/docs-site.php` turns `docs/` into the committed pages under `site/docs/`, renders GitHub alert callouts (`[!NOTE]`, `[!TIP]`, `[!WARNING]` and `[!DANGER]`) as labeled asides, groups consecutive `tab="..."` code fences into labeled code tabs that read without JavaScript, colors tagged code blocks at build time in WayneUI's hues, generates a changelog page from `CHANGELOG.md` when the nav lists one, and lets a site theme its docs with a header partial and a stylesheet through a `theme` key in `docs/docs.json`. The kit's `docs.css` styles the pages in light and dark themes (an explicit reader choice first, then the system setting), with every text pair at WCAG AA contrast in both.
 
 The platform
 
@@ -1077,6 +1080,10 @@ Source: https://squire.apps.wayne.edu/docs/changelog.html
 All notable changes to Squire are recorded here. The format follows Keep a Changelog; the project follows Semantic Versioning once 1.0 is out.
 
 ### \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
+
+- Added: syntax highlighting in the docs builder. A fenced block tagged with a known language (php, sh and bash, powershell, json, yaml, js and ts, vue, blade, sql, html, css, ini and dotenv, dockerfile, diff and more) is tokenized at build time with `phiki/phiki` (TextMate grammars) and committed with `hl-*` token spans; untagged blocks and other languages render exactly as before. No inline styles and no JavaScript. Every repo that runs the builder adds `phiki/phiki` to require-dev beside `league/commonmark`.
+- Added: the docs kit colors the tokens from WayneUI's hues as `light-dark()` pairs in `--dk-hl-*` aliases, picked by the code block's `color-scheme`; every pair clears 4.5:1 on the stack's code grounds, comments are italic and a diff line keeps its + or -. A theme with a dark code slab under a light page sets `color-scheme: dark` on its pre (Squire's does). Print takes the light set.
+- Docs: the obvious untagged code blocks (shell commands) are tagged, so they highlight; sample output and command synopses stay untagged.
 
 ### 0.13.6 (2026-12-12) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-6-2026-12-12)
 
@@ -1717,6 +1724,20 @@ php bin/docs-site.php --sync-to=<repo> [--sync-bin=<path>]   # copy the kit and 
 php bin/docs-site.php                    # build (or: composer docs)
 php bin/docs-site.php --check            # verify in CI (or: composer docs:check)
 ```
+
+### Syntax highlighting [#](https://squire.apps.wayne.edu/docs/guides/docs-builder.html#syntax-highlighting)
+
+A fenced block tagged with a language the builder knows is highlighted at build time, so the committed page carries its colors and needs no JavaScript. The builder tokenizes the block with [phiki/phiki](https://github.com/phikiphp/phiki) (the TextMate grammars VS Code and Shiki use) and folds each token into one of a dozen classes: `hl-comment`, `hl-keyword`, `hl-string`, `hl-constant`, `hl-function`, `hl-variable`, `hl-type`, `hl-tag`, `hl-attribute`, `hl-property`, and for diffs `hl-inserted`, `hl-deleted` and `hl-meta`. The kit's `docs.css` colors them; there are no inline styles, so a strict CSP is fine.
+
+The languages: `php`, `bash`, `sh`, `shell`, `zsh`, `console`, `powershell`, `pwsh`, `ps1`, `json`, `jsonc`, `yaml`, `yml`, `js`, `javascript`, `mjs`, `ts`, `typescript`, `vue`, `blade`, `twig`, `sql`, `html`, `xml`, `css`, `scss`, `ini`, `dotenv`, `env`, `dockerfile`, `docker`, `diff`, `http`, `apache`, `nginx`, `toml`, `neon`, `markdown` and `md`. Any other language (`text`, `output`, `mermaid`, `cron`) and any untagged block renders exactly as before, as plain text, so tag a block when you want it colored and leave sample output untagged. The token text is the block's text byte for byte: Copy copies the same thing, and the agent-ready Markdown twins are unchanged.
+
+Every repo that runs the builder needs the package next to `league/commonmark`:
+
+```bash
+composer require --dev phiki/phiki
+```
+
+A page with no block to highlight builds without it; the first page that has one stops the build with that command.
 
 ### Generated blocks [#](https://squire.apps.wayne.edu/docs/guides/docs-builder.html#generated-blocks)
 
@@ -2408,7 +2429,7 @@ So a Sail app on an Apple silicon Mac writes `image: <registry>/enterprise-apps/
 
 Both flavors download Oracle's Instant Client Basic Light at build time under Oracle's license and never commit it: the install script pins the exact SHA-256 of each zip. Oracle does not publish a 21.x client for arm64, so the line differs per architecture: linux/amd64 gets 21.7.0.0.0 and linux/arm64 gets 19.32.0.0.0.
 
-```
+```sh
 scripts/oracle-image-build.sh --flavour sail --php 8.4        # or: --flavour parity
 scripts/oracle-image-test.sh --flavour all --platform linux/amd64
 ```
@@ -2881,6 +2902,21 @@ With `docs.js` every code block sits in a `.docs-copy` wrapper and opens with a 
 
 If your theme lays the button out another way, own the whole layout. A gutter beside the code is the other shape that works: `.docs-copy > pre { margin-inline-end: 5.5rem }` with the button in the gutter. A right padding on the pre is not enough on its own: in a block that scrolls sideways the padding sits after the longest line, not at the visible edge, so the button covers code once the line is long. Setting the pre's `padding` in your theme replaces the kit's strip.
 
+### Syntax colors [#](https://squire.apps.wayne.edu/docs/guides/theming.html#syntax-colors)
+
+The kit colors highlighted code (see [The docs builder](https://squire.apps.wayne.edu/docs/guides/docs-builder.html#syntax-highlighting)) from WayneUI's own hues: green keywords and gold strings on a light code ground, gold keywords and green strings on a dark one, with info blue for functions and types, rose for numbers and flags, and a muted grey (sage on a dark slab) in italics for comments. Each color is a `light-dark()` pair held in a `--dk-hl-*` alias (`comment`, `keyword`, `string`, `constant`, `function`, `inserted`, `deleted`), and the code block's `color-scheme` picks the half. Every pair clears 4.5:1 on the stack's code grounds.
+
+The page theme sets the scheme, so a theme whose code sits on a dark slab under a light page says so once:
+
+```css
+.docs-article pre {
+  color-scheme: dark; /* the slab is dark in either theme, so its syntax colors are the dark set */
+  background: var(--my-slab);
+}
+```
+
+Without that line a dark slab gets the light set and the colors fail contrast. Printing always takes the light set. To retune a hue, set its `--dk-hl-*` alias in your theme, still as a `light-dark()` pair; to color a class the kit leaves in the block's ink (`hl-variable`), add a rule for it.
+
 ### Placeholders and links [#](https://squire.apps.wayne.edu/docs/guides/theming.html#placeholders-and-links)
 
 The header file takes exactly two placeholders, `{{project}}` and `{{version}}`. Any other placeholder fails the build with exit 2. Write header links relative to `site/`, not relative to `docs/`.
@@ -2938,7 +2974,7 @@ vendor/bin/squire update [--path=.] [--target=raw|laravel|static] [--only=releas
 
 Sourdough carries a generated copy of Squire's deploy templates instead of writing its own. The copy began when its apps could not `composer require` Squire from an internal repository (no internal URLs may be committed). Squire is on Packagist now, and Sourdough requires it as a dev dependency and regenerates its copy from the package. Squire owns the templates; the copy is checked in and verified, never hand-edited.
 
-```
+```sh
 php bin/export-templates.php --to=templates/squire            # write the copy
 php bin/export-templates.php --to=templates/squire --check    # verify it; exit 1 on drift
 ```
@@ -2983,7 +3019,7 @@ PHP `^8.3`, tested on 8.3, 8.4, 8.5 and 8.6. The package runs on your machine or
 
 ### Install [#](https://squire.apps.wayne.edu/docs/install.html#install-1)
 
-```
+```sh
 composer require waynestate/squire --dev
 vendor/bin/squire init
 vendor/bin/squire doctor

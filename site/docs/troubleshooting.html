@@ -8,8 +8,8 @@
 <meta name="description" content="Symptoms, causes and fixes for the Squire setup, from permission errors to doctor exit codes.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="troubleshooting.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -46,61 +46,61 @@
 <p>Fix: give the app the two files, even with no dependencies, and commit both: <code>composer init</code> writes <code>composer.json</code>, then <code>composer update</code> writes <code>composer.lock</code>.</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">ls composer.json composer.lock
-vendor/bin/squire init --check
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">ls</span> composer.json composer.lock
+<span class="hl-function">vendor/bin/squire</span> init <span class="hl-attribute">--check</span>
 </code></pre>
 <h3 id="init-refuses-to-overwrite-a-file">init refuses to overwrite a <span class="docs-heading-tail"><span>file</span><a class="docs-heading-link" aria-label="Link to this section" href="#init-refuses-to-overwrite-a-file">#</a></span></h3>
 <p>Cause: <code>init</code> never overwrites a file you edited, or a file it did not write, unless you pass <code>--force</code>. An app-owned <code>public/index.php</code> or <code>public/.htaccess</code> is reported as <code>app-owned</code>, never recorded or overwritten (not even with <code>--force</code>).</p>
 <p>Fix: delete your copy and run <code>init</code> to take Squire's, or pass <code>--force</code> for a file Squire wrote.</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">vendor/bin/squire init --check
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/squire</span> init <span class="hl-attribute">--check</span>
 </code></pre>
 <h3 id="doctor-exit-codes">doctor exit <span class="docs-heading-tail"><span>codes</span><a class="docs-heading-link" aria-label="Link to this section" href="#doctor-exit-codes">#</a></span></h3>
 <p>Cause: <code>doctor</code> ends with <code>0</code> pass, <code>1</code> findings (a failed rule), <code>2</code> the tool itself could not run.</p>
 <p>Fix: for <code>1</code>, read the findings and fix the failed rules. For <code>2</code>, the tool could not run at all, so check your PHP setup before anything else.</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">vendor/bin/squire doctor --format=json
-echo $?
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/squire</span> doctor <span class="hl-attribute">--format=json</span>
+<span class="hl-function">echo</span> <span class="hl-variable">$?</span>
 </code></pre>
 <h3 id="squire-update-lists-kit-leftover-files">squire update lists kit-leftover <span class="docs-heading-tail"><span>files</span><a class="docs-heading-link" aria-label="Link to this section" href="#squire-update-lists-kit-leftover-files">#</a></span></h3>
 <p>Cause: the app was set up with Squire's parity kit, which left Squire in 0.12.0. Its <code>.squire.json</code> still names the kit's files (<code>docker-compose.squire.yml</code>, <code>.squire/haproxy.cfg</code>, <code>scripts/parity.sh</code>, <code>scripts/parity.ps1</code>, <code>.env.squire.example</code>). Squire reports each one as <code>kit-leftover</code>, drops it from the record, and never deletes it.</p>
 <p>Fix: move the app to <a rel="noopener" href="https://git.wayne.edu/enterprise-apps/parity">Parity</a> (<code>parity init --from-squire</code>, then <code>parity up</code>), then delete the files and commit (<a href="guides/local-parity.html">Moved to Parity</a>).</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">vendor/bin/squire doctor    # S35 passes once no kit file is left
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/squire</span> doctor    <span class="hl-comment"># S35 passes once no kit file is left</span>
 </code></pre>
 <h3 id="only-parity-exits-2">--only=parity exits <span class="docs-heading-tail"><span>2</span><a class="docs-heading-link" aria-label="Link to this section" href="#only-parity-exits-2">#</a></span></h3>
 <p>Cause: the <code>parity</code> group left Squire in 0.12.0. A script or CI job still asks for it.</p>
 <p>Fix: ask for <code>--only=release,images</code> when you want the image files (the Citadel mirror, the fallback base, the portable image), or plain <code>--only=release</code>. To run the app on your computer, use Parity.</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">vendor/bin/squire init --check --only=release,images
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/squire</span> init <span class="hl-attribute">--check --only=release,images</span>
 </code></pre>
 <h3 id="no-access-to-the-real-image">No access to the real <span class="docs-heading-tail"><span>image</span><a class="docs-heading-link" aria-label="Link to this section" href="#no-access-to-the-real-image">#</a></span></h3>
 <p>Cause: the real Citadel image is internal and has no pullable digest to pin (OPEN_QUESTIONS 19 and the missing configuration list).</p>
 <p>Fix: on your computer, <code>parity image get</code> loads Citadel's own image, checked byte for byte. Where Parity cannot reach it, the <code>images</code> group's fallback base (<code>.squire/base-fallback.Dockerfile</code>) builds an approximation from the official <code>php</code> image plus Citadel's extensions; it is good for trying an image build and not for proving parity.</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">docker build -f .squire/base-fallback.Dockerfile -t squire/php-parity-base:8.5r3 .squire
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">docker</span> build <span class="hl-attribute">-f</span> .squire/base-fallback.Dockerfile <span class="hl-attribute">-t</span> squire/php-parity-base:8.5r3 .squire
 </code></pre>
 <h3 id="scripts-lose-their-executable-bit-on-windows">Scripts lose their executable bit on <span class="docs-heading-tail"><span>Windows</span><a class="docs-heading-link" aria-label="Link to this section" href="#scripts-lose-their-executable-bit-on-windows">#</a></span></h3>
 <p>Cause: Git on Windows does not keep the executable bit (OPEN_QUESTIONS 11).</p>
 <p>Fix: mark the scripts executable in git.</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">git update-index --chmod=+x build.sh scripts/*.sh deployments/*.sh
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">git</span> update-index <span class="hl-attribute">--chmod=+x</span> build.sh scripts/<span class="hl-variable">*</span>.sh deployments/<span class="hl-variable">*</span>.sh
 </code></pre>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">git ls-files -s build.sh scripts/*.sh deployments/*.sh
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">git</span> ls-files <span class="hl-attribute">-s</span> build.sh scripts/<span class="hl-variable">*</span>.sh deployments/<span class="hl-variable">*</span>.sh
 </code></pre>
 <h3 id="a-full-update-does-not-refresh-vendor">A full Update does not refresh <span class="docs-heading-tail"><span>vendor/</span><a class="docs-heading-link" aria-label="Link to this section" href="#a-full-update-does-not-refresh-vendor">#</a></span></h3>
 <p>Cause: deployment hooks run once per app lifetime, so a changed <code>composer.lock</code> on a full Update has no install step (OPEN_QUESTIONS 2).</p>
 <p>Fix: tell teams to also use <code>scripts/release.sh</code> as the Quick Update post-script. Needs a Citadel maintainer's answer.</p>
 <p>Check:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-sh">vendor/bin/squire doctor
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">vendor/bin/squire</span> doctor
 </code></pre>
 </article>
     </main>

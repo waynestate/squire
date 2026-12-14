@@ -8,8 +8,8 @@
 <meta name="description" content="What Squire&#039;s images and kit harden, and how to turn each piece down when an app needs it: Apache&#039;s banner and TRACE, opcache set by how code arrives, a web-only disable_functions list, secrets as files at run time, npm without install scripts, and bases pinned by digest.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="image-hardening.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -186,14 +186,14 @@
 </table></div>
 <p><strong>The secrets folder.</strong> <code>scripts/release.sh</code> and the fallback base's entrypoint share one loader: each regular file in <code>SQUIRE_SECRETS_DIR</code> (default <code>/run/secrets</code>) whose name is a variable name becomes that variable, with one trailing line ending trimmed, unless the environment already sets it. Names that would change how the shell runs (<code>PATH</code>, <code>IFS</code>, <code>BASH_ENV</code>, <code>LD_*</code> and a few more) are skipped, and a file the user cannot read is a warning. The log names what it loaded and never prints a value. The entrypoint loads the folder before Apache starts, so the PHP it runs sees the variables through <code>getenv()</code>; the release loads it again, because <code>su -l citadel</code> starts it with a clean environment.</p>
 <p>Name the file after the variable the app reads. With Compose, set the file name with <code>target</code>:</p>
-<pre tabindex="0"><code class="language-yaml">services:
-  app:
-    secrets:
-      - source: db_password
-        target: DB_PASSWORD
-secrets:
-  db_password:
-    file: ./secrets/db_password.txt
+<pre tabindex="0"><code class="language-yaml"><span class="hl-property">services</span>:
+  <span class="hl-property">app</span>:
+    <span class="hl-property">secrets</span>:
+      - <span class="hl-property">source</span>: db_password
+        <span class="hl-property">target</span>: DB_PASSWORD
+<span class="hl-property">secrets</span>:
+  <span class="hl-property">db_password</span>:
+    <span class="hl-property">file</span>: ./secrets/db_password.txt
 </code></pre>
 <aside class="docs-callout docs-callout--note" role="note"><p class="docs-callout__label">Note</p><p>The real Citadel image's entrypoint does not read <code>/run/secrets</code>; on Citadel, <code>./.env</code> is the secret path. Keep <code>./.env</code> and any <code>secrets/</code> folder out of git.</p></aside>
 <h2 id="npm-no-install-scripts-no-day-old-versions">npm: no install scripts, no day-old <span class="docs-heading-tail"><span>versions</span><a class="docs-heading-link" aria-label="Link to this section" href="#npm-no-install-scripts-no-day-old-versions">#</a></span></h2>
@@ -203,7 +203,7 @@ secrets:
 <li><strong>A minimum release age.</strong> The Vue layer's <code>.npmrc</code> sets <code>min-release-age=1</code>: <code>npm install</code> and <code>npm update</code> skip versions published less than a day ago, so they never reach the lock file. <code>npm ci</code> installs the lock exactly, so this guards the day the lock is written, not the release. npm reads the setting from 11.10 on; Node 22 ships npm 10, which ignores it, and the release says so in its log.</li>
 </ul>
 <p><strong>Policy.</strong> Keep one day for every app; raise it, never lower it, in the app's own <code>.npmrc</code>. To take a fix published this morning, install it on purpose and review the lock diff:</p>
-<pre tabindex="0"><code class="language-sh">npm install --min-release-age=0 some-package@1.2.3
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">npm</span> install <span class="hl-attribute">--min-release-age=0</span> some-package@1.2.3
 </code></pre>
 <h2 id="base-images-pinned-by-digest">Base images: pinned by <span class="docs-heading-tail"><span>digest</span><a class="docs-heading-link" aria-label="Link to this section" href="#base-images-pinned-by-digest">#</a></span></h2>
 <p>A tag such as <code>php:8.4-apache</code> moves: two builds of the same commit a week apart can get different bytes. Every image the kit's files pull is pinned by the digest of its multi-arch list instead, <code>php:8.4.27-apache@sha256:...</code>, which names the same bytes on an arm64 laptop or CI runner and on an amd64 server: the fallback base's PHP, Node and Composer, and the Oracle parity bases. A test fails on any reference without a digest.</p>
@@ -212,18 +212,18 @@ secrets:
 <h3 id="through-a-proxy-or-a-mirror">Through a proxy or a <span class="docs-heading-tail"><span>mirror</span><a class="docs-heading-link" aria-label="Link to this section" href="#through-a-proxy-or-a-mirror">#</a></span></h3>
 <p>The fallback base takes its three images as build arguments, <code>PHP_IMAGE</code>, <code>NODE_IMAGE</code> and <code>COMPOSER_IMAGE</code>, and Composer comes from a <code>FROM ${COMPOSER_IMAGE} AS composer</code> stage, so nothing has to be edited in the file. To pull through a proxy or a mirror, keep each default's tag and digest and swap the registry part. GitLab's Dependency Proxy takes the Docker Hub name without <code>docker.io/library/</code> after its group prefix:</p>
 <!-- docs-test: skip needs Docker -->
-<pre tabindex="0"><code class="language-sh">base=.squire/base-fallback.Dockerfile
-prefix=&quot;$CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX&quot;
-args=&quot;&quot;
-for arg in PHP_IMAGE NODE_IMAGE COMPOSER_IMAGE; do
-  ref=$(sed -n &quot;s/^ARG $arg=//p&quot; &quot;$base&quot;)
-  args=&quot;$args --build-arg $arg=$prefix/${ref#docker.io/library/}&quot;
-done
-docker build -f &quot;$base&quot; $args -t squire/php-parity-base:8.5r3 .squire   # the app's PHP line; or: buildah bud ...
+<pre tabindex="0"><code class="language-sh"><span class="hl-variable">base</span>=<span class="hl-string">.squire/base-fallback.Dockerfile</span>
+<span class="hl-variable">prefix</span>=<span class="hl-string">&quot;</span><span class="hl-variable">$CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX</span><span class="hl-string">&quot;</span>
+<span class="hl-variable">args</span>=<span class="hl-string">&quot;&quot;</span>
+<span class="hl-keyword">for</span> <span class="hl-variable">arg</span> <span class="hl-keyword">in</span> <span class="hl-string">PHP_IMAGE NODE_IMAGE COMPOSER_IMAGE</span>; <span class="hl-keyword">do</span>
+  <span class="hl-variable">ref</span>=$(<span class="hl-function">sed</span> <span class="hl-attribute">-n</span> <span class="hl-string">&quot;s/^ARG </span><span class="hl-variable">$arg</span><span class="hl-string">=//p&quot; &quot;</span><span class="hl-variable">$base</span><span class="hl-string">&quot;</span>)
+  <span class="hl-variable">args</span>=<span class="hl-string">&quot;</span><span class="hl-variable">$args</span><span class="hl-string"> --build-arg </span><span class="hl-variable">$arg</span><span class="hl-string">=</span><span class="hl-variable">$prefix</span><span class="hl-string">/</span><span class="hl-variable">${ref</span>#<span class="hl-variable">docker</span><span class="hl-string">.</span><span class="hl-variable">io</span>/<span class="hl-variable">library</span>/<span class="hl-variable">}</span><span class="hl-string">&quot;</span>
+<span class="hl-keyword">done</span>
+<span class="hl-function">docker</span> build <span class="hl-attribute">-f</span> <span class="hl-string">&quot;</span><span class="hl-variable">$base</span><span class="hl-string">&quot;</span> <span class="hl-variable">$args</span> <span class="hl-attribute">-t</span> squire/php-parity-base:8.5r3 .squire   <span class="hl-comment"># the app's PHP line; or: buildah bud ...</span>
 </code></pre>
 <p>A registry mirror that keeps Docker Hub's paths takes the same loop with <code>$mirror/library/${ref#docker.io/library/}</code>. The digest still decides the bytes, so a proxy cannot hand back a different image under the same name.</p>
 <p>To bump one, read the new list's digest and check it lists both platforms, then replace the whole reference:</p>
-<pre tabindex="0"><code class="language-sh">docker buildx imagetools inspect php:8.4.28-apache
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">docker</span> buildx imagetools inspect php:8.4.28-apache
 </code></pre>
 <p>Look for the <code>Digest:</code> line, and for <code>linux/amd64</code> and <code>linux/arm64/v8</code> under Manifests. Then run the tests and the image contract suite on both platforms. Maintainers have the full procedure in <code>MAINTAINING.md</code>. Two references are yours, not the kit's: the real Citadel image (<code>SQUIRE_BASE_IMAGE</code>, pin it once you have its digest) and any <code>SQUIRE_NODE_IMAGE</code>, <code>SQUIRE_PROXY_IMAGE</code> or <code>SQUIRE_MYSQL_IMAGE</code> override.</p>
 <h2 id="php-8-6r1">PHP <span class="docs-heading-tail"><span>8.6r1</span><a class="docs-heading-link" aria-label="Link to this section" href="#php-8-6r1">#</a></span></h2>
@@ -258,9 +258,9 @@ docker build -f &quot;$base&quot; $args -t squire/php-parity-base:8.5r3 .squire 
 </tr>
 </tbody>
 </table></div>
-<pre tabindex="0"><code class="language-sh">sh scripts/contract-image.sh --platform=linux/amd64
-sh scripts/contract-image.sh --platform=linux/arm64   # needs qemu emulation on an amd64 host
-sh scripts/contract-image.sh --base-image=citadel/php-apache:8.5r3   # Citadel's own image, already on this machine
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">sh</span> scripts/contract-image.sh <span class="hl-attribute">--platform=linux/amd64</span>
+<span class="hl-function">sh</span> scripts/contract-image.sh <span class="hl-attribute">--platform=linux/arm64</span>   <span class="hl-comment"># needs qemu emulation on an amd64 host</span>
+<span class="hl-function">sh</span> scripts/contract-image.sh <span class="hl-attribute">--base-image=citadel/php-apache:8.5r3</span>   <span class="hl-comment"># Citadel's own image, already on this machine</span>
 </code></pre>
 <p>GitHub CI runs it on the fallback for both platforms on every push: a green run there is a contract, not a certificate.</p>
 <h3 id="on-citadel-s-own-image">On Citadel's own <span class="docs-heading-tail"><span>image</span><a class="docs-heading-link" aria-label="Link to this section" href="#on-citadel-s-own-image">#</a></span></h3>

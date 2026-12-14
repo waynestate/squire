@@ -8,8 +8,8 @@
 <meta name="description" content="Install the ADVISOR module so a coding agent can run Squire&#039;s checks from its sandbox with the two read-only tools squire_doctor and squire_drift.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="advisor.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -43,13 +43,13 @@
 <h2 id="install-advisor">Install <span class="docs-heading-tail"><span>ADVISOR</span><a class="docs-heading-link" aria-label="Link to this section" href="#install-advisor">#</a></span></h2>
 <p>In the app, install ADVISOR as a dev dependency:</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code class="language-bash">composer require --dev waynestate/advisor
+<pre tabindex="0"><code class="language-bash"><span class="hl-function">composer</span> require <span class="hl-attribute">--dev</span> waynestate/advisor
 </code></pre>
 <p>Then put the module in a manifest of your own (for example <code>advisor-modules.json</code> in the app) and point
 <code>ADVISOR_MODULES_FILE</code> at it. ADVISOR reads its own <code>modules.json</code> and that one extra file, nothing else:</p>
 <pre tabindex="0"><code class="language-json">{
-    &quot;modules&quot;: [
-        &quot;Waynestate\\Squire\\Advisor\\SquireModule&quot;
+    <span class="hl-property">&quot;modules&quot;</span>: [
+        <span class="hl-string">&quot;Waynestate</span><span class="hl-constant">\\</span><span class="hl-string">Squire</span><span class="hl-constant">\\</span><span class="hl-string">Advisor</span><span class="hl-constant">\\</span><span class="hl-string">SquireModule&quot;</span>
     ]
 }
 </code></pre>

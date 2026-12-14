@@ -8,8 +8,8 @@
 <meta name="description" content="The .squire.json SHA-256 record, init --check drift reporting, squire update, app-owned files, and Sourdough&#039;s copy of the templates.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="update-and-drift.md">
 <script src="../../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -56,8 +56,8 @@ vendor/bin/squire update [--path=.] [--target=raw|laravel|static] [--only=releas
 <h2 id="sourdough-s-copy-of-the-templates">Sourdough's copy of the <span class="docs-heading-tail"><span>templates</span><a class="docs-heading-link" aria-label="Link to this section" href="#sourdough-s-copy-of-the-templates">#</a></span></h2>
 <p>Sourdough carries a generated copy of Squire's deploy templates instead of writing its own. The copy began when its apps could not <code>composer require</code> Squire from an internal repository (no internal URLs may be committed). Squire is on Packagist now, and Sourdough requires it as a dev dependency and regenerates its copy from the package. Squire owns the templates; the copy is checked in and verified, never hand-edited.</p>
 <!-- docs-test: skip needs a real project -->
-<pre tabindex="0"><code>php bin/export-templates.php --to=templates/squire            # write the copy
-php bin/export-templates.php --to=templates/squire --check    # verify it; exit 1 on drift
+<pre tabindex="0"><code class="language-sh"><span class="hl-function">php</span> bin/export-templates.php <span class="hl-attribute">--to=templates/squire</span>            <span class="hl-comment"># write the copy</span>
+<span class="hl-function">php</span> bin/export-templates.php <span class="hl-attribute">--to=templates/squire --check</span>    <span class="hl-comment"># verify it; exit 1 on drift</span>
 </code></pre>
 <p>The copy holds, for each kind (<code>raw</code>, <code>laravel</code>, <code>static</code>) and for the Vue layer (<code>vue</code>), the files a new app gets from <code>squire init</code>, at their target paths, with each file's mode recorded so executables stay executable. <code>catalog.json</code> lists which files each kind and layer installs and where; <code>manifest.json</code> records the Squire version and a SHA-256 per file. Refresh the copy when Squire's templates move on, and run <code>--check</code> in CI to keep it honest. A squire keeps the armor polished; the copy stays in step.</p>
 </article>

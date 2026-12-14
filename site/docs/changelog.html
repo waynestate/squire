@@ -8,8 +8,8 @@
 <meta name="description" content="All notable changes to this project.">
 <meta name="docs-version" content="0.13.6">
 <link rel="stylesheet" href="../assets/wayne-ui/wayne-ui.css">
-<link rel="stylesheet" href="../assets/docs.css?v=306b9bd0c8">
-<link rel="stylesheet" href="../docs/theme/squire.css?v=dec5b0a3d6">
+<link rel="stylesheet" href="../assets/docs.css?v=7f0555a35d">
+<link rel="stylesheet" href="../docs/theme/squire.css?v=c0910a6600">
 <link rel="alternate" type="text/markdown" href="changelog.md">
 <script src="../assets/docs.js?v=2ea441f80f" defer></script>
 </head>
@@ -43,6 +43,11 @@
 <p>All notable changes to Squire are recorded here. The format follows Keep a Changelog; the project follows Semantic
 Versioning once 1.0 is out.</p>
 <h2 id="unreleased"><span class="docs-heading-tail"><span>[Unreleased]</span><a class="docs-heading-link" aria-label="Link to this section" href="#unreleased">#</a></span></h2>
+<ul>
+<li>Added: syntax highlighting in the docs builder. A fenced block tagged with a known language (php, sh and bash, powershell, json, yaml, js and ts, vue, blade, sql, html, css, ini and dotenv, dockerfile, diff and more) is tokenized at build time with <code>phiki/phiki</code> (TextMate grammars) and committed with <code>hl-*</code> token spans; untagged blocks and other languages render exactly as before. No inline styles and no JavaScript. Every repo that runs the builder adds <code>phiki/phiki</code> to require-dev beside <code>league/commonmark</code>.</li>
+<li>Added: the docs kit colors the tokens from WayneUI's hues as <code>light-dark()</code> pairs in <code>--dk-hl-*</code> aliases, picked by the code block's <code>color-scheme</code>; every pair clears 4.5:1 on the stack's code grounds, comments are italic and a diff line keeps its + or -. A theme with a dark code slab under a light page sets <code>color-scheme: dark</code> on its pre (Squire's does). Print takes the light set.</li>
+<li>Docs: the obvious untagged code blocks (shell commands) are tagged, so they highlight; sample output and command synopses stay untagged.</li>
+</ul>
 <h2 id="0-13-6-2026-12-12">0.13.6 <span class="docs-heading-tail"><span>(2026-12-12)</span><a class="docs-heading-link" aria-label="Link to this section" href="#0-13-6-2026-12-12">#</a></span></h2>
 <ul>
 <li>Docs: the README carries the stack's parts table, generated from ADVISOR's parts list between <code>stack-parts</code> markers, so it matches every other README in the stack. <code>composer stack-parts</code> rewrites it (with ADVISOR cloned beside this repo), and the new <code>stack-parts</code> CI job installs ADVISOR 1.0.3 (pinned; the pin moves with each ADVISOR release) and fails when the table drifts.</li>
