@@ -63,6 +63,8 @@ variables:
   # The Oracle images' amd64 switch, so the rules below see the default; a
   # project CI/CD variable wins over this.
   SQUIRE_BUILD_AMD64: "1"
+  # git.wayne.edu clones time out now and then; try again before failing the job.
+  GET_SOURCES_ATTEMPTS: "3"
 
 .composer-cache:
   cache:
