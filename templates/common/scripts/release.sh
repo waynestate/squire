@@ -497,14 +497,15 @@ else
             proctor_version="$(php -r '$lock = json_decode((string) @file_get_contents($argv[1]), true); foreach (($lock["packages-dev"] ?? []) as $package) { if (($package["name"] ?? "") === "waynestate/proctor") { echo $package["version"] ?? ""; break; } }' -- composer.lock 2>/dev/null || true)"
             if [[ "$proctor_version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
                 proctor_dir="$SQUIRE_CACHE_DIR/proctor/$proctor_version"
-                if [ -x "$proctor_dir/bin/proctor" ]; then
+                # Composer leaves a root package's bin without the executable bit.
+                if [ -f "$proctor_dir/bin/proctor" ] && chmod u+x "$proctor_dir/bin/proctor"; then
                     proctor_bin="$proctor_dir/bin/proctor"
                     note "proctor $proctor_version from the release cache (composer.lock pins it as a dev package)"
                 else
                     rm -rf "$proctor_dir"
                     fetch_status=0
                     composer create-project waynestate/proctor "$proctor_dir" "$proctor_version" --no-dev --no-scripts --no-plugins --no-interaction --no-progress --prefer-dist || fetch_status=$?
-                    if [ "$fetch_status" -eq 0 ] && [ -f "$proctor_dir/bin/proctor" ]; then
+                    if [ "$fetch_status" -eq 0 ] && [ -f "$proctor_dir/bin/proctor" ] && chmod u+x "$proctor_dir/bin/proctor"; then
                         proctor_bin="$proctor_dir/bin/proctor"
                         note "proctor $proctor_version fetched into the release cache (composer.lock pins it as a dev package; --no-dev left it out)"
                     else

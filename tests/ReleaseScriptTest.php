@@ -28,7 +28,8 @@ final class ReleaseScriptTest extends SquireTestCase
 
         // create-project installs a fetched PROCTOR: unless STUB_CREATE_PROJECT_EXIT is non-zero (then it fails and
         // creates nothing), it writes <dir>/bin/proctor, which logs itself as fetched-proctor and behaves like the
-        // main proctor stub for gate --help, gate --record and its exit code.
+        // main proctor stub for gate --help, gate --record and its exit code. Like the real create-project it leaves
+        // the file non-executable (mode 644), so the release script must make it run.
         $this->stub('composer', <<<'SH'
             #!/bin/sh
             echo "composer $*" >> "$STUB_LOG"
@@ -47,7 +48,7 @@ final class ReleaseScriptTest extends SquireTestCase
             if [ -n "$record" ]; then printf '{"tool":"proctor","command":"gate","exit":%s}\n' "${STUB_PROCTOR_EXIT:-0}" > "$record"; fi
             exit "${STUB_PROCTOR_EXIT:-0}"
             FPROCTOR
-            chmod +x "$3/bin/proctor"
+            chmod 644 "$3/bin/proctor"
             exit 0
             fi
             if [ "$1" = "--version" ]; then echo "Composer version stub"; fi
@@ -609,6 +610,24 @@ final class ReleaseScriptTest extends SquireTestCase
         self::assertSame(1, substr_count(implode("\n", $this->calls()), 'create-project'), 'the second release does not call composer create-project');
         self::assertStringContainsString('from the release cache', $second['stdout']);
         self::assertNotEmpty(array_filter($this->calls(), static fn(string $c): bool => str_starts_with($c, 'fetched-proctor gate')));
+    }
+
+    public function testACachedProctorWithoutTheExecutableBitIsRepaired(): void
+    {
+        $app = $this->initializedApp();
+        $this->lockPinsDevProctor($app);
+
+        $first = $this->exec($app, 'scripts/release.sh');
+        self::assertSame(0, $first['exit'], $first['stdout'] . $first['stderr']);
+        self::assertStringContainsString('fetched into the release cache', $first['stdout']);
+
+        chmod($app . '/.cache/squire/proctor/0.15.1/bin/proctor', 0o644);
+        $second = $this->exec($app, 'scripts/release.sh');
+        self::assertSame(0, $second['exit'], $second['stdout'] . $second['stderr']);
+        self::assertSame(1, substr_count(implode("\n", $this->calls()), 'create-project'), 'the repaired copy is used, not fetched again');
+        self::assertStringContainsString('from the release cache', $second['stdout']);
+        $gates = array_values(array_filter($this->calls(), static fn(string $c): bool => str_starts_with($c, 'fetched-proctor gate --path')));
+        self::assertCount(2, $gates, implode("\n", $this->calls()));
     }
 
     public function testAFailedFetchIsAWarningAndLeavesNothingBehind(): void

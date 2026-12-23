@@ -47,6 +47,14 @@
 <li>Mark the scripts executable in git. On Windows: <code>git update-index --chmod=+x build.sh scripts/*.sh deployments/*.sh</code>.</li>
 <li>Set <code>SQUIRE_*</code> values in the app's <code>./.env</code> configuration file (below), not in a file in the repository. The dashboard has no environment field; its configuration-files step, after the wizard, writes <code>./.env</code> into the source tree. A Laravel app reads <code>./.env</code> already; a raw PHP app loads it with <code>vlucas/phpdotenv</code> (<code>Dotenv\Dotenv::createUnsafeImmutable($root)-&gt;safeLoad()</code>), so <code>getenv()</code> sees the values and a real environment variable wins.</li>
 </ol>
+<h2 id="switching-an-app-that-is-already-deployed">Switching an app that is already <span class="docs-heading-tail"><span>deployed</span><a class="docs-heading-link" aria-label="Link to this section" href="#switching-an-app-that-is-already-deployed">#</a></span></h2>
+<p>Citadel's update reads the public directory and the deployments directory from the previous deployment, but takes the health check from the new settings. Change them all in one reconfigure and the new health check runs against the old folders, fails, and Citadel rolls the app back. Switch in three passes instead:</p>
+<ol>
+<li>Reconfigure with every new value except the health check. Keep the old health check.</li>
+<li>Run Update Application, not Quick Update, which keeps the old container's environment. The new folders are now live and the first release hook runs.</li>
+<li>Reconfigure again and change only the health check to <code>[&quot;php&quot;,&quot;health.php&quot;]</code>.</li>
+</ol>
+<p>If the menu offers Decommission Backup before a pass, run it first. A new app needs none of this.</p>
 <h2 id="executable-bits">Executable <span class="docs-heading-tail"><span>bits</span><a class="docs-heading-link" aria-label="Link to this section" href="#executable-bits">#</a></span></h2>
 <p>Citadel runs the scripts as files, so git must record them as executable. Step 3 above does that with <code>git update-index --chmod=+x</code>; the release script itself starts with <code>set -euo pipefail</code> and expects to run as the <code>citadel</code> user from the Quick Update post-script.</p>
 <h2 id="env"><span class="docs-heading-tail"><span>./.env</span><a class="docs-heading-link" aria-label="Link to this section" href="#env">#</a></span></h2>
@@ -64,7 +72,7 @@ Secrets (a database password, <code>APP_KEY</code>, an Oracle login) go in <code
     </main>
     <nav class="docs-pager" aria-label="Pages"><a class="docs-pager__link" href="../../docs/guides/doctor.html"><span class="docs-pager__dir">Previous</span><span class="docs-pager__title">Doctor</span></a><a class="docs-pager__link docs-pager__link--next" href="../../docs/guides/queue-workers.html"><span class="docs-pager__dir">Next</span><span class="docs-pager__title">Queue workers</span></a></nav>
   </div>
-  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#the-steps">The steps</a></li><li class="docs-toc__item"><a href="#executable-bits">Executable bits</a></li><li class="docs-toc__item"><a href="#env">./.env</a></li><li class="docs-toc__item"><a href="#env-squire">./.env.squire</a></li><li class="docs-toc__item"><a href="#next">Next</a></li></ul></nav>
+  <nav class="docs-toc" aria-label="On this page"><h2 class="docs-toc__title">On this page</h2><ul class="docs-toc__list"><li class="docs-toc__item"><a href="#the-steps">The steps</a></li><li class="docs-toc__item"><a href="#switching-an-app-that-is-already-deployed">Switching an app that is already deployed</a></li><li class="docs-toc__item"><a href="#executable-bits">Executable bits</a></li><li class="docs-toc__item"><a href="#env">./.env</a></li><li class="docs-toc__item"><a href="#env-squire">./.env.squire</a></li><li class="docs-toc__item"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="docs-footer">
   <span>Documents Squire <span data-docs-version>0.13.6</span></span>

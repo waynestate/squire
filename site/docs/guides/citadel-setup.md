@@ -17,6 +17,16 @@ This page lists the numbered steps that connect a new app to the scripts Squire 
 3. Mark the scripts executable in git. On Windows: `git update-index --chmod=+x build.sh scripts/*.sh deployments/*.sh`.
 4. Set `SQUIRE_*` values in the app's `./.env` configuration file (below), not in a file in the repository. The dashboard has no environment field; its configuration-files step, after the wizard, writes `./.env` into the source tree. A Laravel app reads `./.env` already; a raw PHP app loads it with `vlucas/phpdotenv` (`Dotenv\Dotenv::createUnsafeImmutable($root)->safeLoad()`), so `getenv()` sees the values and a real environment variable wins.
 
+## Switching an app that is already deployed [#](https://squire.apps.wayne.edu/docs/guides/citadel-setup.html#switching-an-app-that-is-already-deployed)
+
+Citadel's update reads the public directory and the deployments directory from the previous deployment, but takes the health check from the new settings. Change them all in one reconfigure and the new health check runs against the old folders, fails, and Citadel rolls the app back. Switch in three passes instead:
+
+1. Reconfigure with every new value except the health check. Keep the old health check.
+2. Run Update Application, not Quick Update, which keeps the old container's environment. The new folders are now live and the first release hook runs.
+3. Reconfigure again and change only the health check to `["php","health.php"]`.
+
+If the menu offers Decommission Backup before a pass, run it first. A new app needs none of this.
+
 ## Executable bits [#](https://squire.apps.wayne.edu/docs/guides/citadel-setup.html#executable-bits)
 
 Citadel runs the scripts as files, so git must record them as executable. Step 3 above does that with `git update-index --chmod=+x`; the release script itself starts with `set -euo pipefail` and expects to run as the `citadel` user from the Quick Update post-script.
