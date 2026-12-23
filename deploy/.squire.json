@@ -1,6 +1,6 @@
 {
     "squire": "Written by Squire. Commit this file: `vendor/bin/squire init --check` reads it to report drift.",
-    "version": "0.13.3",
+    "version": "0.13.7",
     "target": "raw",
     "groups": [
         "release",
@@ -29,6 +29,6 @@
         "health.php": "8d3b203f53bd436ccbe7177471547866b8800471043c979ea2f0251aaae0b3b4",
         "oracle-check.php": "7a0553430bb0c5868e7c754da5fab4c0f907a3f55a0766e9fb8a9fe1a45153e4",
         "public/up.php": "84d1b3d8823fcd5519fbe92988f822ce68cdc05eff2c889814deb3f33982600a",
-        "scripts/release.sh": "b13db7c48e59e1982242a65515235fe5031782d05e9d56cd253e0d6820ecac2f"
+        "scripts/release.sh": "ad63b3dc672a2706af24e42c894f30f4892237e49438410ba9c6cffe00bde54c"
     }
 }

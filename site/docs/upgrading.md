@@ -18,6 +18,10 @@ vendor/bin/squire init --check vendor/bin/squire update --dry-run
 
 `squire init --check` reports when your copies have drifted from the templates; it exits `0` when they match and `1` when they have. `squire update --dry-run` prints the plan and writes nothing; it exits `1` when an edited file still differs from the template. Exit `2` means the tool itself could not run. For the full command reference, see [Commands](https://squire.apps.wayne.edu/docs/reference/commands.html).
 
+## 0.13.7 (2026-12-22) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-7-2026-12-22)
+
+Run `vendor/bin/squire update` and commit the new `scripts/release.sh`: the release script now makes the PROCTOR it fetches executable. Before this, on Citadel the PROCTOR step ended in "Permission denied" and the release went on without it. A repo that carries Squire's docs builder adds `phiki/phiki` to require-dev beside `league/commonmark`, syncs with `php bin/docs-site.php --sync-to=<repo>` from a Squire checkout, and rebuilds its pages to get syntax highlighting. **How to verify:** the next release log shows PROCTOR's report and no "Permission denied".
+
 ## 0.13.6 (2026-12-12) [#](https://squire.apps.wayne.edu/docs/upgrading.html#0-13-6-2026-12-12)
 
 Nothing to do in an app. A site that carries Squire's docs kit takes three changes with `php bin/docs-site.php --sync-to=<repo>` from a Squire checkout, then rebuilds its pages: code blocks open with a strip so Copy never covers a long line, the kit's css and js links carry a content token so a deploy is seen at once, and `--sync-to` updates the builder where the repo already keeps it (use `--sync-bin=<path>` to name it). **How to verify:** run `composer docs:check` in the synced repo and open a page with a long code line at 320 px; Copy sits in the strip above the code.

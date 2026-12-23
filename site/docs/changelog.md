@@ -12,6 +12,8 @@ All notable changes to Squire are recorded here. The format follows Keep a Chang
 
 ## \[Unreleased\] [#](https://squire.apps.wayne.edu/docs/changelog.html#unreleased)
 
+## 0.13.7 (2026-12-22) [#](https://squire.apps.wayne.edu/docs/changelog.html#0-13-7-2026-12-22)
+
 - Added: syntax highlighting in the docs builder. A fenced block tagged with a known language (php, sh and bash, powershell, json, yaml, js and ts, vue, blade, sql, html, css, ini and dotenv, dockerfile, diff and more) is tokenized at build time with `phiki/phiki` (TextMate grammars) and committed with `hl-*` token spans; untagged blocks and other languages render exactly as before. No inline styles and no JavaScript. Every repo that runs the builder adds `phiki/phiki` to require-dev beside `league/commonmark`.
 - Added: the docs kit colors the tokens from WayneUI's hues as `light-dark()` pairs in `--dk-hl-*` aliases, picked by the code block's `color-scheme`; every pair clears 4.5:1 on the stack's code grounds, comments are italic and a diff line keeps its + or -. A theme with a dark code slab under a light page sets `color-scheme: dark` on its pre (Squire's does). Print takes the light set.
 - Docs: the obvious untagged code blocks (shell commands) are tagged, so they highlight; sample output and command synopses stay untagged.
